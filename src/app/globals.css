@@ -1,0 +1,145 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-instrument-sans);
+  --font-mono: var(--font-plex-mono);
+  --font-serif: var(--font-instrument-serif);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-teal: var(--teal);
+  --color-teal-strong: var(--teal-strong);
+  --color-ink: var(--ink);
+  --color-panel: var(--panel);
+  --color-panel-foreground: var(--panel-foreground);
+  --color-panel-muted: var(--panel-muted);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.5rem;
+
+  /* Concilio palette */
+  --teal: #20736e;
+  --teal-strong: #185d59;
+  --ink: #0e1517;
+  --panel: #121c1e;
+  --panel-foreground: #f4f7f6;
+  --panel-muted: #9fb1ae;
+
+  --background: #ffffff;
+  --foreground: #0e1517;
+  --card: #ffffff;
+  --card-foreground: #0e1517;
+  --popover: #ffffff;
+  --popover-foreground: #0e1517;
+  --primary: #0e1517;
+  --primary-foreground: #ffffff;
+  --secondary: #f3f4f4;
+  --secondary-foreground: #0e1517;
+  --muted: #f3f4f4;
+  --muted-foreground: #5f696b;
+  --accent: #e5f5f4;
+  --accent-foreground: #20736e;
+  --destructive: #dc2626;
+  --border: #e3e7e8;
+  --input: #e3e7e8;
+  --ring: #20736e;
+  --chart-1: #20736e;
+  --chart-2: #4535c2;
+  --chart-3: #b45309;
+  --chart-4: #0e1517;
+  --chart-5: #5f696b;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0e1517;
+  --sidebar-primary: #0e1517;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f3f4f4;
+  --sidebar-accent-foreground: #0e1517;
+  --sidebar-border: #e3e7e8;
+  --sidebar-ring: #20736e;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  ::selection {
+    background: rgba(32, 115, 110, 0.18);
+  }
+}
+
+@layer utilities {
+  /* serif italic accent used inside big headlines, Concilio-style */
+  .serif-accent {
+    font-family: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.06em;
+    letter-spacing: -0.01em;
+  }
+  /* faint watermark mark behind the hero */
+  .watermark-fade {
+    -webkit-mask-image: radial-gradient(
+      ellipse 62% 62% at 50% 42%,
+      black 30%,
+      transparent 74%
+    );
+    mask-image: radial-gradient(
+      ellipse 62% 62% at 50% 42%,
+      black 30%,
+      transparent 74%
+    );
+  }
+  .thin-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .thin-scroll::-webkit-scrollbar-thumb {
+    background: rgba(95, 105, 107, 0.35);
+    border-radius: 999px;
+  }
+  .thin-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
