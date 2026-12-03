@@ -9,16 +9,111 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
 model User {
+  draft ResumeDraft?
+  achievements Achievement[]
+  passwordHash String?
+  googleId String? @unique
+  applications Application[]
+  resumes Resume[]
+  activity Activity[]
   id        String   @id @default(cuid())
   email     String   @unique
   name      String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Resume {
+  sourceVersionId String?
+  tailoredForId String?
+  @@index([userId, tailoredForId])
+  template String @default("Classic")
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title String
+  body String
+  createdAt DateTime @default(now())
+  applications Application[]
+  @@index([userId, createdAt])
+}
+
+model Application {
+  history StageEvent[]
+  answers PracticeAnswer[]
+  letter String @default("")
+  followUp String?
+  listingState String @default("Unchecked")
+  checkedAt DateTime?
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title String
+  company String
+  url String
+  description String
+  status String @default("Saved")
+  resumeId String?
+  resume Resume? @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  salaryMin Int?
+  salaryMax Int?
+  currency String?
+  createdAt DateTime @default(now())
+  @@unique([userId, url])
+}
+
+model StageEvent {
+  id String @id @default(cuid())
+  applicationId String
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  stage String
+  resumeId String?
+  at DateTime @default(now())
+  @@index([applicationId, at])
+}
+
+model ResumeDraft {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title String
+  body String
+  template String
+  revision Int @default(1)
+}
+
+model Achievement {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  statement String
+  @@unique([userId, statement])
+}
+
+model PracticeAnswer {
+  applicationId String
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  question String
+  answer String
+  feedback String
+  @@id([applicationId, question])
+}
+
+model Activity {
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day String
+  @@id([userId, day])
+}
+
+model AuthLimit {
+  key String @id
+  attempts Int
+  expiresAt DateTime
 }
 
 model Post {
