@@ -1,0 +1,11 @@
+import {readFileSync,writeFileSync,existsSync} from "node:fs";
+const path=process.argv[2];
+if(!path)throw Error("Pass the path to your Google Cloud web OAuth client JSON.");
+const web=JSON.parse(readFileSync(path,"utf8")).web;
+if(!web?.client_id?.endsWith(".apps.googleusercontent.com") || !/^[\w-]+$/.test(web?.client_secret??""))throw Error("Choose credentials for a Google Web application.");
+const env=existsSync(".env.local")?readFileSync(".env.local","utf8"):"";
+const origin=new URL(env.match(/^NEXTAUTH_URL=(.+)$/m)?.[1]?.trim()||"http://localhost:3000").origin;
+const callback=origin+"/api/auth/callback/google";
+if(!web.redirect_uris?.includes(callback))throw Error("Register this redirect URI in Google Cloud and download the updated JSON: "+callback);
+writeFileSync(".env.local",env.replace(/^GOOGLE_CLIENT_(ID|SECRET)=.*\r?\n?/gm,"").trimEnd()+"\nGOOGLE_CLIENT_ID="+web.client_id+"\nGOOGLE_CLIENT_SECRET="+web.client_secret+"\n");
+console.log("Google credentials installed. Restart ApplyPilot.");
