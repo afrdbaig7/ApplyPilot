@@ -1,11 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  serverExternalPackages:["unpdf","pdfmake"],
+  experimental:{serverActions:{bodySizeLimit:"6mb"}},
   output: "standalone",
-  /* config options here */
-  typescript: {
-    ignoreBuildErrors: true,
-  },
+  devIndicators: false,
   reactStrictMode: false,
 };
 
