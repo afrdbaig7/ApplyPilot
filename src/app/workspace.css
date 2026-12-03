@@ -1,0 +1,46 @@
+.work-shell,.resume-page {width:min(1140px,100%);margin:auto;padding:0 clamp(1rem,4vw,3rem) 3rem}
+.work-nav,.actions,.work-links {display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.work-nav {justify-content:space-between;padding-block:1.2rem;border-bottom:1px solid var(--border)}
+.work-shell p,.account-card p,.work-card small,.account-card small {color:var(--muted-foreground)}
+.work-intro,.home-intro {padding:clamp(2rem,6vw,5rem) 0}
+.home-intro,.work-grid {display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(1rem,4vw,3rem)}
+.home-intro {align-items:center}
+.home-intro h1,.work-intro h1 {font-size:clamp(2.6rem,5vw,4.6rem);letter-spacing:-.055em;line-height:1.05;font-weight:600}
+.home-intro em {color:var(--teal);font-family:Georgia,serif;font-weight:400}
+.home-intro p,.work-intro p {margin:1rem 0;font-size:1.12rem}
+.home-intro aside {background:var(--panel);color:white;border-radius:1rem;padding:2rem}
+.home-intro aside a {display:block;border-top:1px solid #536362;padding:.65rem 0}
+.work-links {margin-bottom:1.5rem}
+.work-card,.account-card {border:1px solid var(--border);border-radius:1rem;background:white;padding:clamp(1.2rem,3vw,2rem);margin-bottom:1.25rem;min-width:0}
+.work-card h2,.home-intro aside h2 {font-size:1.45rem;font-weight:600;margin-bottom:.6rem}
+.work-card h3 {font-size:1.1rem;font-weight:600}
+.work-card p,.account-card p {margin:.5rem 0}
+.work-card a,.account-card a:not(:first-child),.work-links a,.resume-page nav a {color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.work-card label,.account-card label,.account-card form,.work-card form {display:grid;gap:.4rem}
+.work-card label,.account-card label {margin:.7rem 0;font-weight:500;font-size:.9rem}
+.work-card input:not([type=checkbox]),.work-card select,.work-card textarea,.account-card input {background:#fff;color:var(--ink);border:1px solid #aebebb;border-radius:.45rem;padding:.6rem .75rem;width:100%;font-weight:400}
+.work-card .inline-check {display:flex;align-items:center;gap:.45rem}
+.work-card button,.work-nav button,.account-card button,.btn,.resume-page button {background:var(--ink);color:white;border-radius:.55rem;padding:.6rem 1rem;font-weight:500;cursor:pointer;width:fit-content}
+.work-card .secondary,.work-nav .secondary,.account-card .secondary {border:1px solid var(--border);color:var(--ink);background:white}
+.account-card button {width:100%;margin:.45rem 0}
+button:disabled {opacity:.55;cursor:default}
+.work-card .entry {border-top:1px solid var(--border);padding:1rem 0}
+.work-card small,.account-card small {display:block}
+.work-card table {width:100%;font-size:.9rem;text-align:left}
+.work-card th,.work-card td {padding:.4rem .2rem;border-bottom:1px solid var(--border)}
+.work-card details {margin:.8rem 0}
+.work-card summary {cursor:pointer;color:var(--teal);font-weight:600}
+.account-dialog {position:fixed;inset:0;margin:auto;width:min(26rem,calc(100% - 2rem));max-height:calc(100dvh - 2rem);padding:0;border:0;border-radius:1rem;background:white;color:var(--ink);box-shadow:0 20px 64px #10221e36}
+.account-dialog::backdrop {background:rgb(13 28 25 / .32)}
+.account-dialog .account-card {position:relative;margin:0;width:100%;padding:2rem}
+.account-close {position:absolute;right:.75rem;top:.75rem;padding:.5rem;border-radius:.4rem}
+.account-close:hover {background:var(--muted)}
+body:has(.account-dialog[open]) {overflow:hidden}
+.account-card {width:min(100%,26rem);box-shadow:0 16px 52px #172d2310}
+.account-card h1 {margin-top:1.6rem;font-size:2rem;letter-spacing:-.04em;font-weight:600}
+.resume-page {max-width:56rem;padding-top:2rem}
+.resume-page article {white-space:pre-wrap;overflow-wrap:anywhere;margin:2rem 0;line-height:1.55}
+@media(max-width:750px){.work-grid,.home-intro {grid-template-columns:1fr}.work-nav .actions {gap:.6rem}}
+@media print {.resume-page nav {display:none}.resume-page {padding:0}.resume-page article {margin:0}}
+
+.version-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.version-pair pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.85rem}@media(max-width:650px){.version-pair{grid-template-columns:1fr}}
