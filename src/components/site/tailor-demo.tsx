@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BadgeCheck, Check, Wand2 } from "lucide-react";
+import { BadgeCheck, Check, ListTodo } from "lucide-react";
 import { Eyebrow, MonoLabel, Reveal } from "./section-heading";
 
 const JOBS = [
@@ -67,7 +67,7 @@ export function TailorDemo() {
     >
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Reveal className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
-          <Eyebrow>AI resume tailor</Eyebrow>
+          <Eyebrow>Resume tailoring</Eyebrow>
           <h2 className="text-3xl font-semibold leading-[1.12] tracking-tight text-foreground sm:text-4xl lg:text-[2.8rem]">
             Same resume. Every job’s keywords.{" "}
             <span className="serif-accent">Your design untouched.</span>
@@ -182,7 +182,7 @@ export function TailorDemo() {
                   </div>
                 </div>
                 <span className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1 font-mono text-[11px] font-medium text-accent-foreground">
-                  <Wand2 className="size-3.5" />
+                  <ListTodo className="size-3.5" />
                   TAILORED ✓
                 </span>
               </div>

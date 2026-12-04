@@ -10,9 +10,9 @@ import {
   FileUp,
   Loader2,
   Send,
-  Sparkles,
+  PencilLine,
   Trash2,
-  Wand2,
+  ListTodo,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -310,7 +310,7 @@ export function ApplyWizard() {
                             Send another
                           </Button>
                           <Button className="gap-2 rounded-lg bg-ink text-white hover:bg-ink/85">
-                            <Wand2 className="size-4" />
+                            <ListTodo className="size-4" />
                             Tailor my next resume
                           </Button>
                         </div>
@@ -392,7 +392,7 @@ export function ApplyWizard() {
                       >
                         <h3 className="text-xl font-semibold">About you</h3>
                         <p className="mt-1 text-sm text-muted-foreground">
-                          Basics only — the copilot will reuse these on every
+                          Basics only — ApplyPilot will reuse these on every
                           form you ever fill.
                         </p>
                         <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -503,7 +503,7 @@ export function ApplyWizard() {
                                 {drafting ? (
                                   <Loader2 className="size-3 animate-spin text-teal" />
                                 ) : (
-                                  <Sparkles className="size-3 text-teal" />
+                                  <PencilLine className="size-3 text-teal" />
                                 )}
                                 Draft it with ApplyPilot
                               </Button>
