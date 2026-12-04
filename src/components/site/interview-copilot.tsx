@@ -7,7 +7,7 @@ import {
   Lightbulb,
   ListChecks,
   ScanSearch,
-  Sparkles,
+  PencilLine,
   Timer,
   XCircle,
 } from "lucide-react";
@@ -158,8 +158,8 @@ const KIND_STYLES: Record<Q["kind"], string> = {
   company: "bg-[#efedff] text-[#4535c2] border-[#4535c2]/25",
 };
 
-export function InterviewCopilot() {
-  const [jd, setJd] = React.useState(DEFAULT_JD);
+export function InterviewCopilot({ initialText = DEFAULT_JD }: { initialText?: string }) {
+  const [jd, setJd] = React.useState(initialText);
   const [questions, setQuestions] = React.useState<Q[] | null>(null);
   const [openTip, setOpenTip] = React.useState<number | null>(null);
   const [round, setRound] = React.useState<{ idx: number; left: number } | null>(
@@ -213,16 +213,16 @@ export function InterviewCopilot() {
               </div>
               <Textarea
                 value={jd}
-                onChange={(e) => setJd(e.target.value)}
+                maxLength={30000} onChange={(e) => {setJd(e.target.value); setRound(null); setQuestions(null);}}
                 className="thin-scroll mt-3 min-h-[110px] resize-none rounded-lg border-border bg-white text-xs leading-relaxed focus-visible:ring-teal/40"
                 aria-label="Job description"
               />
               <Button
-                onClick={generate}
+                onClick={generate} disabled={jd.trim().length < 20}
                 className="mt-3 w-full gap-2 rounded-lg bg-ink text-white hover:bg-ink/85"
               >
-                <Sparkles className="size-4" />
-                Predict my interview questions
+                <PencilLine className="size-4" />
+                Generate practice questions
               </Button>
 
               <div className="mt-4 min-h-[300px] rounded-lg border border-border bg-muted/50 p-4">
@@ -367,7 +367,7 @@ export function InterviewCopilot() {
                 ) : (
                   <div className="grid h-full min-h-[260px] place-items-center px-4 text-center text-xs leading-relaxed text-muted-foreground">
                     ApplyPilot reads the description, pulls out the skills it
-                    names, and predicts the six questions you’re most likely to
+                    names, and selects practice questions you might
                     face — technical, behavioural and company. Press the button
                     to see it work.
                   </div>
@@ -377,14 +377,14 @@ export function InterviewCopilot() {
           </Reveal>
 
           <Reveal className="order-1 lg:order-2">
-            <Eyebrow>Tool 2 · Interview Copilot</Eyebrow>
+            <Eyebrow>Tool 2 · Interview Practice</Eyebrow>
             <h2 className="mt-4 text-3xl font-semibold leading-[1.12] tracking-tight text-foreground sm:text-4xl">
               The application got you the call.{" "}
-              <span className="serif-accent">This gets you the offer.</span>
+              <span className="serif-accent">Practice for the conversation.</span>
             </h2>
             <p className="mt-4 max-w-lg text-[17px] leading-relaxed text-muted-foreground">
-              From the same job description you just applied to, the copilot
-              predicts the questions this panel will ask — because they come
+              From the same job description you just applied to, ApplyPilot
+              selects questions to practice — they come
               straight from the skills the job names — and coaches the shape of
               a strong answer for each.
             </p>
@@ -392,7 +392,7 @@ export function InterviewCopilot() {
               <li className="flex gap-2.5">
                 <ListChecks className="mt-0.5 size-4 shrink-0 text-teal" />
                 Six questions per job: technical from the JD, behavioural from
-                the role level, company from their context.
+                a practice bank, plus a question about the employer.
               </li>
               <li className="flex gap-2.5">
                 <Lightbulb className="mt-0.5 size-4 shrink-0 text-teal" />
@@ -401,8 +401,7 @@ export function InterviewCopilot() {
               </li>
               <li className="flex gap-2.5">
                 <Timer className="mt-0.5 size-4 shrink-0 text-teal" />
-                Mock round: one question at a time, 90 seconds, out loud. The
-                same drill Pro users run before every call.
+                Mock round: one question at a time, 90 seconds, out loud. 
               </li>
             </ul>
           </Reveal>
