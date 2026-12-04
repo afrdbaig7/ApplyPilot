@@ -5,7 +5,7 @@ import { Eyebrow, MonoLabel, Reveal } from "./section-heading";
 
 const FEATURES = [
   {
-    title: "Auto-apply copilot",
+    title: "Application autofill",
     body: "Fills the whole application on any job site, page after page, in about 4 seconds a form — and answers the company's custom questions from what it has learned about you.",
     tag: "3.7 s average fill",
   },
@@ -45,7 +45,7 @@ export function FeaturesGrid() {
           <Eyebrow>Core features</Eyebrow>
           <h2 className="mt-4 text-3xl font-semibold leading-[1.12] tracking-tight text-foreground sm:text-4xl lg:text-[2.8rem]">
             The whole job hunt,{" "}
-            <span className="serif-accent">in one copilot.</span>
+            <span className="serif-accent">in one place.</span>
           </h2>
           <p className="mt-4 max-w-md text-[17px] leading-relaxed text-muted-foreground">
             Ranking, tailoring, scoring, filling, tracking — the five jobs of a

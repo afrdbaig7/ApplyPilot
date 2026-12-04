@@ -16,7 +16,7 @@ const STEPS = [
   {
     step: "03",
     title: "Watch it fill. You hit Send.",
-    body: "The copilot tailors your resume to that job, opens the application and fills it page after page — experience, uploads, custom questions. It stops at Send, so the final call stays yours.",
+    body: "ApplyPilot tailors your resume to that job, opens the application and fills it page after page — experience, uploads, custom questions. It stops at Send, so the final call stays yours.",
   },
 ];
 
@@ -33,7 +33,7 @@ export function HowItWorks() {
           </h2>
           <p className="mt-4 max-w-md text-[17px] leading-relaxed text-muted-foreground">
             The busywork of applying — reading, rewriting, retyping — is not
-            the part that gets you hired. Give it to the copilot; keep the
+            the part that gets you hired. Give it to ApplyPilot; keep the
             decisions.
           </p>
         </Reveal>
