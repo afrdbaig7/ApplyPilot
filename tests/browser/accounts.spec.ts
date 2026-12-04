@@ -1,0 +1,53 @@
+import { test, expect } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+import { PrismaClient } from "@prisma/client";
+const db = new PrismaClient();
+test("private resume and application workflows survive logout", async ({ page, browser }) => {
+  const password = randomUUID();
+  const emails = [randomUUID()+"@example.test", randomUUID()+"@example.test"];
+  try {
+    await page.goto("/workspace");
+    await expect(page).toHaveURL(/\/login/);
+    await page.goto("/signup?next=workspace");
+    await page.getByLabel("Email", {exact:true}).fill(emails[0]);
+    await page.getByLabel("Password", {exact:true}).fill(password);
+    await page.getByRole("button", {name:"Create account",exact:true}).click();
+    await expect(page.getByRole("heading",{name:"Your workspace"})).toBeVisible();
+    await page.getByLabel("Version name").fill("QA resume");
+    await page.getByLabel("Resume text", {exact:true}).fill("Experience\n- Built reporting tools");
+    await page.getByRole("button",{name:"Save resume version"}).click();
+    const preview = page.getByRole("link",{name:/QA resume · View and export/});
+    await expect(preview).toBeVisible();
+    const href = (await preview.getAttribute("href"))!;
+    const doc = await page.request.get(href+"/download");
+    expect(doc.status()).toBe(200);
+    expect((await doc.body()).subarray(0,2).toString()).toBe("PK");
+    const tracker=page.locator("#tracker");
+    await tracker.getByLabel("Job title").fill("Support engineer");
+    await tracker.getByLabel("Employer").fill("Example");
+    await tracker.getByLabel("Posting URL").fill("https://example.com/jobs/1");
+    await tracker.getByRole("button",{name:"Save posting"}).click();
+    await tracker.getByLabel("Stage").selectOption("Interview");
+    await tracker.getByLabel("Resume used").selectOption({label:"QA resume"});
+    await tracker.getByRole("button",{name:"Update application"}).click();
+    await expect(tracker.getByText("Tracker updated.")).toBeVisible();
+    await page.getByRole("button",{name:"Log out"}).click();
+    await page.waitForURL("**/");
+    await page.goto("/login?next=workspace");
+    await page.getByLabel("Email",{exact:true}).fill(emails[0]);
+    await page.getByLabel("Password",{exact:true}).fill(password);
+    await page.getByRole("button",{name:"Log in",exact:true}).click();
+    await expect(page.getByLabel("Stage")).toHaveValue("Interview");
+    const other=await browser.newPage();
+    await other.goto("http://localhost:3000/signup?next=workspace");
+    await other.getByLabel("Email",{exact:true}).fill(emails[1]);
+    await other.getByLabel("Password",{exact:true}).fill(password);
+    await other.getByRole("button",{name:"Create account",exact:true}).click();
+    await expect(other.getByRole("heading",{name:"Your workspace"})).toBeVisible();
+    expect((await other.request.get("http://localhost:3000"+href+"/download")).status()).toBe(404);
+    await other.close();
+  } finally {
+    await db.user.deleteMany({where:{email:{in:emails}}});
+    await db.$disconnect();
+  }
+});
