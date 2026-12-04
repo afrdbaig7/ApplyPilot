@@ -11,20 +11,20 @@ const COLS: { title: string; links: { label: string; href: string }[] }[] = [
     links: [
       { label: "How it works", href: "#how" },
       { label: "Features", href: "#features" },
-      { label: "Auto-apply copilot", href: "#top" },
-      { label: "Resume tailoring", href: "#tailor" },
-      { label: "ATS checker", href: "#ats" },
-      { label: "Apply in 3 minutes", href: "#apply" },
+      { label: "Application autofill", href: "#top" },
+      { label: "Resume tailoring", href: "/enter/tailor" },
+      { label: "ATS checker", href: "/enter/ats" },
+      { label: "Apply in 3 minutes", href: "/enter/apply" },
     ],
   },
   {
     title: "Extra tools",
     links: [
-      { label: "Ghost Job Detector", href: "#ghost" },
-      { label: "Interview Copilot", href: "#interview" },
-      { label: "Salary Radar", href: "#salary" },
-      { label: "A/B Resume Lab", href: "#ablab" },
-      { label: "Daily Streaks", href: "#streaks" },
+      { label: "Ghost Job Detector", href: "/enter/ghost" },
+      { label: "Interview Practice", href: "/enter/interview" },
+      { label: "Salary Radar", href: "/enter/salary" },
+      { label: "A/B Resume Lab", href: "/enter/ablab" },
+      { label: "Daily Streaks", href: "/enter/streaks" },
     ],
   },
   {
@@ -71,7 +71,7 @@ export function Footer() {
               className="h-11 gap-2 rounded-lg bg-teal px-5 text-[15px] font-medium text-white hover:bg-teal-strong"
               asChild
             >
-              <a href="#apply">
+              <a href="/enter/apply">
                 <Chrome className="size-4.5" />
                 Add to Chrome — free
               </a>
@@ -100,8 +100,8 @@ export function Footer() {
           <div>
             <Logo />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
-              The auto-apply copilot that learns you — built, tuned and
-              supported by the people who use it every day.
+              Job search tools — built, tuned and
+              supported by the people who use them every day.
             </p>
             <p className="mt-4 text-sm font-medium text-foreground">
               hello@applypilot.app

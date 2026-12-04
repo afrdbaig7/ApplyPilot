@@ -16,7 +16,7 @@ const PLANS = [
       "ATS score + one-click fixes",
       "Resume editor and builder",
       "3 resume tailors a week",
-      "5 copilot auto-fills a week",
+      "5 application auto-fills a week",
       "Best-fit job ranking",
       "Application tracker",
     ],
