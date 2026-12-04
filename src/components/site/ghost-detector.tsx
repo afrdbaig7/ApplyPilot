@@ -115,7 +115,7 @@ const POSTINGS: Posting[] = [
 function scanCustom(text: string): Record<string, Status> {
   const t = text.toLowerCase();
   const salary = /(₹|\d+\s*(lpa|lakh|k)\b|per month|per annum)/.test(t);
-  const fee = /(fee|deposit|registration|investment|kit cost)/.test(t);
+  const fee = /\b(application fee|registration fee|upfront payment|security deposit|kit cost)\b/.test(t);
   const inbox = /(gmail|yahoo|hotmail|outlook)\.(com|co)/.test(t);
   const hype =
     /(rockstar|ninja|guru|unlimited earning|earn big|make \d+k a week|urgent hiring!!)/.test(
@@ -176,10 +176,10 @@ function verdictOf(score: number) {
 
 /* ---------------------------------------------------------------- view  */
 
-export function GhostDetector() {
-  const [mode, setMode] = React.useState<"presets" | "custom">("presets");
+export function GhostDetector({ initialText = "" }: { initialText?: string }) {
+  const [mode, setMode] = React.useState<"presets" | "custom">("custom");
   const [postingId, setPostingId] = React.useState("sketchy");
-  const [customText, setCustomText] = React.useState("");
+  const [customText, setCustomText] = React.useState(initialText);
   const [scanning, setScanning] = React.useState(false);
   const [checkIdx, setCheckIdx] = React.useState(0);
   const [result, setResult] = React.useState<{
@@ -200,7 +200,7 @@ export function GhostDetector() {
       setCheckIdx(i);
       if (i >= CHECKS.length) {
         clearInterval(t);
-        const truth =
+        const truth: Record<string, Status> =
           mode === "custom" && customText.trim().length > 20
             ? scanCustom(customText)
             : mode === "custom"
@@ -248,11 +248,7 @@ export function GhostDetector() {
               <span className="serif-accent">Know before you apply.</span>
             </h2>
             <p className="mt-4 max-w-lg text-[17px] leading-relaxed text-muted-foreground">
-              Roughly a third of postings are ghosts — ads kept up to farm
-              resumes, or outright scams that charge you a “registration fee”.
-              Paste any posting and the detector weighs the red flags: pay
-              listed or hidden, posting age, where it applies, who it asks
-              money from.
+              Paste the description to check for fee requests, vague duties and missing pay details. Confirm the opening on the employer's careers page.
             </p>
             <ul className="mt-6 space-y-2.5 text-sm text-muted-foreground">
               <li className="flex gap-2.5">
@@ -262,8 +258,7 @@ export function GhostDetector() {
               </li>
               <li className="flex gap-2.5">
                 <ShieldAlert className="mt-0.5 size-4 shrink-0 text-teal" />
-                Runs in your browser in seconds, on any site, before the
-                copilot fills anything.
+                Runs in your browser in seconds, on any site, before you fill out the application.
               </li>
               <li className="flex gap-2.5">
                 <ScanSearch className="mt-0.5 size-4 shrink-0 text-teal" />
@@ -356,7 +351,7 @@ export function GhostDetector() {
               ) : (
                 <textarea
                   value={customText}
-                  onChange={(e) => setCustomText(e.target.value)}
+                  maxLength={30000} onChange={(e) => {setCustomText(e.target.value);setResult(null);}}
                   placeholder="Paste a job description you’re suspicious about…"
                   className="thin-scroll mt-4 min-h-[150px] w-full resize-none rounded-lg border border-border bg-white p-4 text-xs leading-relaxed outline-none placeholder:text-muted-foreground/70 focus:ring-2 focus:ring-teal/35"
                   aria-label="Job description to scan"
@@ -365,7 +360,7 @@ export function GhostDetector() {
 
               <Button
                 onClick={runScan}
-                disabled={scanning}
+                disabled={scanning || (mode === "custom" && customText.trim().length <= 20)}
                 className="mt-4 w-full gap-2 rounded-lg bg-ink text-white hover:bg-ink/85"
               >
                 {scanning ? (
