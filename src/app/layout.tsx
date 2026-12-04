@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, Instrument_Sans, Instrument_Serif } from "next/font/google";
 import "./globals.css";
+import "./workspace.css";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/site/theme-provider";
 
@@ -23,14 +24,15 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ApplyPilot — the auto-apply copilot that learns you",
+  icons: { icon: "/logo.svg" },
+  title: "ApplyPilot — tools for your job search",
   description:
-    "ApplyPilot reads any job post, tailors your resume in your own design, and fills the whole application for you. Plus tools nobody else has: a ghost-job detector, an interview copilot, a salary radar, an A/B resume lab and daily streaks.",
+    "Find employer postings, build resumes, practice interviews and track applications in your private workspace.",
   keywords: [
     "auto apply",
-    "AI resume tailor",
+    "Resume tailoring",
     "ATS score checker",
-    "job application copilot",
+    "job application tools",
     "resume builder",
     "ghost job detector",
     "salary radar",
