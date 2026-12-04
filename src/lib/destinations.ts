@@ -1,2 +1,2 @@
-export const destinations:Record<string,string>={home:"/",workspace:"/workspace",apply:"/workspace#tracker",tailor:"/workspace#resumes",ats:"/workspace/tools#ats",interview:"/workspace/tools#interview",ghost:"/workspace/tools#ghost",salary:"/workspace#jobs",ablab:"/workspace#compare",streaks:"/workspace"};
+export const destinations:Record<string,string>={home:"/",workspace:"/workspace",apply:"/workspace#tracker",tailor:"/workspace#resumes",ats:"/workspace/tools#ats",ghost:"/workspace/tools#ghost",salary:"/workspace",ablab:"/workspace#compare",streaks:"/workspace"};
 export function destination(key:unknown){return typeof key==="string"&&Object.hasOwn(destinations,key)?destinations[key]:destinations.home;}
