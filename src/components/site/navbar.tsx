@@ -4,7 +4,7 @@ import * as React from "react";
 import {
   ArrowRight,
   BadgeCheck,
-  Chrome,
+
   FileSearch,
   Flame,
   FlaskConical,
@@ -13,7 +13,7 @@ import {
   Menu,
   ScanSearch,
   Search,
-  Wand2,
+  ListTodo,
   X,
 } from "lucide-react";
 import {
@@ -30,30 +30,30 @@ import { Logo } from "./logo";
 const LINKS = [
   { href: "#how", label: "How it works" },
   { href: "#features", label: "Features" },
-  { href: "#ats", label: "ATS checker" },
-  { href: "#tailor", label: "Tailoring" },
+  { href: "/enter/ats", label: "ATS checker" },
+  { href: "/enter/tailor", label: "Tailoring" },
   { href: "#extras", label: "Extra tools" },
-  { href: "#apply", label: "Apply" },
-  { href: "#pricing", label: "Pricing" },
+  { href: "/enter/apply", label: "Apply" },
+
   { href: "#faq", label: "FAQ" },
 ];
 
 const SEARCH_ITEMS = [
-  { href: "#how", label: "How it works", icon: Wand2, group: "Product" },
+  { href: "#how", label: "How it works", icon: ListTodo, group: "Product" },
   { href: "#features", label: "Core features", icon: BadgeCheck, group: "Product" },
-  { href: "#ats", label: "ATS score checker", icon: Gauge, group: "Product" },
-  { href: "#tailor", label: "Resume tailoring demo", icon: FileSearch, group: "Product" },
-  { href: "#apply", label: "Apply in three minutes", icon: ArrowRight, group: "Product" },
-  { href: "#ghost", label: "Ghost Job Detector", icon: ScanSearch, group: "Extra tools" },
-  { href: "#interview", label: "Interview Copilot", icon: ScanSearch, group: "Extra tools" },
-  { href: "#salary", label: "Salary Radar", icon: IndianRupee, group: "Extra tools" },
-  { href: "#ablab", label: "A/B Resume Lab", icon: FlaskConical, group: "Extra tools" },
-  { href: "#streaks", label: "Daily Streaks", icon: Flame, group: "Extra tools" },
-  { href: "#pricing", label: "Pricing", icon: BadgeCheck, group: "Company" },
+  { href: "/enter/ats", label: "ATS score checker", icon: Gauge, group: "Product" },
+  { href: "/enter/tailor", label: "Resume tailoring demo", icon: FileSearch, group: "Product" },
+  { href: "/enter/apply", label: "Apply in three minutes", icon: ArrowRight, group: "Product" },
+  { href: "/enter/ghost", label: "Ghost Job Detector", icon: ScanSearch, group: "Extra tools" },
+  { href: "/enter/interview", label: "Interview Practice", icon: ScanSearch, group: "Extra tools" },
+  { href: "/enter/salary", label: "Salary Radar", icon: IndianRupee, group: "Extra tools" },
+  { href: "/enter/ablab", label: "A/B Resume Lab", icon: FlaskConical, group: "Extra tools" },
+  { href: "/enter/streaks", label: "Daily Streaks", icon: Flame, group: "Extra tools" },
+
   { href: "#faq", label: "FAQ", icon: BadgeCheck, group: "Company" },
 ];
 
-export function Navbar() {
+export function Navbar({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = React.useState(false);
   const [menu, setMenu] = React.useState(false);
   const [scrolled, setScrolled] = React.useState(false);
@@ -125,14 +125,13 @@ export function Navbar() {
           </button>
           <Button
             variant="outline"
-            className="hidden h-9 rounded-lg border-border px-3.5 text-[13px] font-medium shadow-none hover:bg-muted md:inline-flex"
+            className="inline-flex h-9 rounded-lg border-border px-3.5 text-[13px] font-medium shadow-none hover:bg-muted md:inline-flex"
             asChild
           >
-            <a href="#ats">Check my ATS score</a>
+            <a href={signedIn?"/workspace":"/login"}>{signedIn?"My workspace":"Log in"}</a>
           </Button>
-          <Button className="h-9 gap-1.5 rounded-lg bg-ink px-3.5 text-[13px] font-medium text-white hover:bg-ink/85">
-            <Chrome className="size-3.5" />
-            Add to Chrome
+          <Button asChild className="h-9 gap-1.5 rounded-lg bg-ink px-3.5 text-[13px] font-medium text-white hover:bg-ink/85">
+            <a href={signedIn?"/enter/apply":"/signup"}>{signedIn?"Applications":"Sign up"}</a>
           </Button>
           <Button
             variant="outline"
@@ -159,9 +158,8 @@ export function Navbar() {
                 {l.label}
               </a>
             ))}
-            <Button className="mt-2 w-full gap-2 rounded-lg bg-ink text-white">
-              <Chrome className="size-4" />
-              Add to Chrome — free
+            <Button asChild className="mt-2 w-full gap-2 rounded-lg bg-ink text-white">
+              <a href={signedIn?"/workspace":"/login"}>{signedIn?"My workspace":"Log in"}</a>
             </Button>
           </div>
         </div>
@@ -185,6 +183,7 @@ export function Navbar() {
                     value={i.label}
                     onSelect={() => {
                       setOpen(false);
+                      if (i.href.startsWith("/")) { window.location.assign(i.href); return; }
                       document
                         .querySelector(i.href)
                         ?.scrollIntoView({ behavior: "smooth" });
