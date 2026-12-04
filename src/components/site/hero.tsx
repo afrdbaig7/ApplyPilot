@@ -20,7 +20,7 @@ import {
   Send,
   ShieldAlert,
   Target,
-  Wand2,
+  ListTodo,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Eyebrow, MonoLabel } from "./section-heading";
@@ -143,11 +143,11 @@ const PHASES = [
 const PHASE_SECONDS = ["0.8", "1.6", "3.1", "3.7", "3.7"];
 
 const EXTRA_TOOLS = [
-  { href: "#ghost", icon: ShieldAlert, label: "Ghost Job Detector" },
-  { href: "#interview", icon: ScanSearch, label: "Interview Copilot" },
-  { href: "#salary", icon: IndianRupee, label: "Salary Radar" },
-  { href: "#ablab", icon: FlaskConical, label: "A/B Resume Lab" },
-  { href: "#streaks", icon: Flame, label: "Daily Streaks" },
+  { href: "/enter/ghost", icon: ShieldAlert, label: "Ghost Job Detector" },
+  { href: "/enter/interview", icon: ScanSearch, label: "Interview Practice" },
+  { href: "/enter/salary", icon: IndianRupee, label: "Salary Radar" },
+  { href: "/enter/ablab", icon: FlaskConical, label: "A/B Resume Lab" },
+  { href: "/enter/streaks", icon: Flame, label: "Daily Streaks" },
 ];
 
 /* ------------------------------------------------------------------- ui  */
@@ -203,7 +203,7 @@ export function Hero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
-              <Eyebrow>The auto-apply copilot that learns you</Eyebrow>
+              <Eyebrow>Tools for your job search</Eyebrow>
             </motion.div>
 
             <motion.h1
@@ -225,9 +225,7 @@ export function Hero() {
               className="max-w-xl text-[17px] leading-relaxed text-muted-foreground"
             >
               Open any job on any site — even one it has never seen — and
-              ApplyPilot reads it, tailors your resume in your own design, and
-              fills the whole application page after page, ready to send. Every
-              form it fills teaches it you, so the next one is faster.
+              Find the right opening, tailor your resume, and keep track of each application from your first draft to your interview.
             </motion.p>
 
             <motion.div
@@ -241,7 +239,7 @@ export function Hero() {
                 className="h-11 gap-2 rounded-lg bg-ink px-5 text-[15px] font-medium text-white hover:bg-ink/85"
                 asChild
               >
-                <a href="#apply">
+                <a href="/enter/apply">
                   Start applying free
                   <ArrowRight className="size-4" />
                 </a>
@@ -252,7 +250,7 @@ export function Hero() {
                 className="h-11 gap-2 rounded-lg border-border bg-white px-5 text-[15px] font-medium shadow-none hover:bg-muted"
                 asChild
               >
-                <a href="#ats">
+                <a href="/enter/ats">
                   <Gauge className="size-4 text-teal" />
                   Check my ATS score
                 </a>
@@ -276,7 +274,7 @@ export function Hero() {
               className="flex flex-col gap-2.5 pt-1"
             >
               <MonoLabel className="uppercase tracking-[0.12em]">
-                Only on ApplyPilot — five tools no other copilot has
+                Only on ApplyPilot — five job search tools
               </MonoLabel>
               <div className="flex flex-wrap gap-2">
                 {EXTRA_TOOLS.map((t) => (
@@ -403,7 +401,7 @@ export function Hero() {
               {/* progress footer */}
               <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
                 <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                  <Wand2 className="size-3.5 text-teal" />
+                  <ListTodo className="size-3.5 text-teal" />
                   {phase < 3
                     ? "Working on it — you watch, you approve"
                     : phase === 3
