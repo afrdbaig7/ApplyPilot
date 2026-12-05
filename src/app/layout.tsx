@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   icons: { icon: "/logo.svg" },
   title: "ApplyPilot — tools for your job search",
   description:
-    "Find employer postings, build resumes, practice interviews and track applications in your private workspace.",
+    "Build resumes, tailor applications, and track progress in your private workspace.",
   keywords: [
     "auto apply",
     "Resume tailoring",
