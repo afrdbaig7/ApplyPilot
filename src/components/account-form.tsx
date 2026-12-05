@@ -42,6 +42,7 @@ export function AccountForm({ signup, google, error, next, origin }: { next?:str
       <label>Email<input required type="email" maxLength={254} name="email" autoComplete="email" /></label>
       <label>Password<input required type="password" name="password" minLength={signup ? 12 : 1} maxLength={128} autoComplete={signup ? "new-password" : "current-password"} /></label>
       {signup && <small>Use at least 12 characters.</small>}
+      {!signup && <small><Link href="/forgot-password">Forgot password?</Link></small>}
       {message && <p role="alert">{message}</p>}
       <button disabled={busy}>{busy ? "Please wait…" : signup ? "Create account" : "Log in"}</button>
     </form>

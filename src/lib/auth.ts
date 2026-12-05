@@ -3,25 +3,58 @@ import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { redirect } from "next/navigation";
 import { db } from "./db";
-import { allowAttempt, emailInput, matchesPassword, passwordInput } from "./accounts";
+import {
+  allowAttempt,
+  emailInput,
+  extractClientIp,
+  hashToken,
+  matchesPassword,
+  passwordInput,
+  resetAttempts,
+} from "./accounts";
+import { emailConfigured } from "./email";
 
 export const googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+
 export const authOptions: NextAuthOptions = {
   pages: { signIn: "/login", error: "/login" },
   session: { strategy: "jwt", maxAge: 7 * 86400 },
   providers: [
     Credentials({
       credentials: { email: { type: "email" }, password: { type: "password" } },
-      async authorize(input) {
+      async authorize(input, req) {
         const email = emailInput.safeParse(input?.email);
         const password = passwordInput.safeParse(input?.password);
-        if (!email.success || !password.success || !await allowAttempt("login:" + email.data, 12)) return null;
+        if (!email.success || !password.success) return null;
+
+        const ip = extractClientIp((name) => {
+          const headers = req?.headers as Record<string, string | string[] | undefined> | undefined;
+          const val = headers?.[name];
+          return Array.isArray(val) ? val[0] : val;
+        });
+        const throttleKey = `login:${ip}:${email.data}`;
+        if (!(await allowAttempt(throttleKey, 12))) return null;
+
         const user = await db.user.findUnique({ where: { email: email.data } });
-        if (!await matchesPassword(password.data, user?.passwordHash) || !user) return null;
-        return { id: user.id, email: user.email, name: user.name };
+        if (!user || !(await matchesPassword(password.data, user.passwordHash))) return null;
+
+        const requireVerified =
+          process.env.REQUIRE_EMAIL_VERIFICATION === "true" ||
+          (process.env.NODE_ENV === "production" && emailConfigured());
+        if (requireVerified && !user.emailVerified) return null;
+
+        await resetAttempts(throttleKey);
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          tokenVersion: user.tokenVersion,
+        } as { id: string; email: string; name: string | null; tokenVersion: number };
       },
     }),
-    ...(googleEnabled ? [Google({ clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET! })] : []),
+    ...(googleEnabled
+      ? [Google({ clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET! })]
+      : []),
   ],
   callbacks: {
     async signIn({ user, account, profile }) {
@@ -29,28 +62,99 @@ export const authOptions: NextAuthOptions = {
       const email = emailInput.safeParse(user.email);
       if (!email.success || !(profile as { email_verified?: boolean })?.email_verified) return false;
       const googleId = account.providerAccountId;
-      const existing = await db.user.findUnique({ where: { googleId } });
-      if (existing) return true;
-      // Never merge an existing password account solely on the basis of its email.
-      const result = await db.user.createMany({ data: [{ email: email.data, googleId, name: user.name }], skipDuplicates: true });
-      return result.count === 1 || Boolean(await db.user.findUnique({ where: { googleId } }));
+      const existingByGoogle = await db.user.findUnique({ where: { googleId } });
+      if (existingByGoogle) return true;
+
+      const existingByEmail = await db.user.findUnique({ where: { email: email.data } });
+      if (existingByEmail) {
+        // Never allow an unverified password squat to lock out the real verified Google account owner.
+        if (!existingByEmail.emailVerified && !existingByEmail.googleId) {
+          await db.user.update({
+            where: { id: existingByEmail.id },
+            data: {
+              googleId,
+              emailVerified: new Date(),
+              passwordHash: null,
+              name: existingByEmail.name || user.name,
+              tokenVersion: { increment: 1 },
+            },
+          });
+          return true;
+        }
+        // Never merge an already-verified password account solely by email.
+        return false;
+      }
+
+      await db.user.create({
+        data: {
+          email: email.data,
+          googleId,
+          emailVerified: new Date(),
+          name: user.name,
+        },
+      });
+      return true;
     },
     async jwt({ token, user, account }) {
       if (account?.provider === "google") {
-        const owner = await db.user.findUniqueOrThrow({ where: { googleId: account.providerAccountId }, select: { id: true } });
+        const owner = await db.user.findUniqueOrThrow({
+          where: { googleId: account.providerAccountId },
+          select: { id: true, tokenVersion: true },
+        });
         token.sub = owner.id;
-      } else if (user) token.sub = user.id;
+        token.tokenVersion = owner.tokenVersion;
+      } else if (user) {
+        token.sub = user.id;
+        token.tokenVersion = (user as { tokenVersion?: number }).tokenVersion ?? 0;
+      }
       return token;
     },
     async session({ session, token }) {
-      if (session.user) Object.assign(session.user, { id: token.sub });
+      if (session.user && token.sub) {
+        const user = await db.user.findUnique({
+          where: { id: token.sub },
+          select: { id: true, tokenVersion: true },
+        });
+        if (!user || user.tokenVersion !== (token.tokenVersion ?? 0)) {
+          return { ...session, user: undefined };
+        }
+        Object.assign(session.user, { id: user.id });
+      }
       return session;
     },
   },
 };
-export async function requireOwner() {
+
+export async function getSessionUserId() {
   const session = await getServerSession(authOptions);
   const id = (session?.user as { id?: string } | undefined)?.id;
+  if (!id) return null;
+  const exists = await db.user.findUnique({ where: { id }, select: { id: true } });
+  return exists ? exists.id : null;
+}
+
+export async function requireOwner() {
+  const id = await getSessionUserId();
   if (!id) redirect("/login?next=workspace");
   return id;
+}
+
+export async function authenticateExtensionRequest(request: Request): Promise<string | null> {
+  const authHeader = request.headers.get("authorization");
+  if (authHeader?.startsWith("Bearer ")) {
+    const raw = authHeader.slice(7).trim();
+    if (raw) {
+      const tokenHash = hashToken(raw);
+      const tokenRow = await db.extensionToken.findUnique({ where: { tokenHash } });
+      if (tokenRow && !tokenRow.revokedAt) {
+        await db.extensionToken.update({
+          where: { id: tokenRow.id },
+          data: { lastUsedAt: new Date() },
+        });
+        return tokenRow.userId;
+      }
+      return null;
+    }
+  }
+  return getSessionUserId();
 }
