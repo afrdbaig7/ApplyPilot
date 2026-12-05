@@ -1,0 +1,53 @@
+import { AccountControls } from "@/components/account-controls";
+import { requireOwner } from "@/lib/auth";
+import { billingProvider, calculateGstBreakdown, getUserSubscription } from "@/lib/billing";
+import { db } from "@/lib/db";
+
+export const metadata = { title: "Account & Billing — ApplyPilot" };
+
+export default async function AccountSettingsPage() {
+  const userId = await requireOwner();
+  const [user, tokens, sub] = await Promise.all([
+    db.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { email: true, name: true, timezone: true, emailVerified: true, passwordHash: true },
+    }),
+    db.extensionToken.findMany({
+      where: { userId, revokedAt: null },
+      orderBy: { createdAt: "desc" },
+      select: { id: true, name: true, createdAt: true, lastUsedAt: true },
+    }),
+    getUserSubscription(userId),
+  ]);
+
+  return (
+    <main className="work-shell">
+      <header className="work-nav">
+        <a href="/workspace">← Back to workspace</a>
+        <strong>Account &amp; Billing</strong>
+      </header>
+      <div className="work-intro">
+        <h1>Account settings</h1>
+        <p>Manage your timezone, password, extension API tokens, data export, and subscription.</p>
+      </div>
+      <AccountControls
+        user={{
+          email: user.email,
+          name: user.name,
+          timezone: user.timezone,
+          emailVerified: user.emailVerified?.toISOString() ?? null,
+          hasPassword: Boolean(user.passwordHash),
+          plan: sub.plan,
+        }}
+        tokens={tokens.map((t) => ({
+          id: t.id,
+          name: t.name,
+          createdAt: t.createdAt.toISOString(),
+          lastUsedAt: t.lastUsedAt?.toISOString() ?? null,
+        }))}
+        billingConfigured={billingProvider() !== "none"}
+        gstSummary={calculateGstBreakdown()}
+      />
+    </main>
+  );
+}
