@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -13,115 +7,230 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum ApplicationStatus {
+  Saved
+  Applied
+  Interview
+  Offer
+  Rejected
+  Closed
+}
+
+enum TokenType {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+}
+
+enum PlanTier {
+  FREE
+  PRO
+}
+
 model User {
-  draft ResumeDraft?
-  achievements Achievement[]
-  passwordHash String?
-  googleId String? @unique
-  applications Application[]
-  resumes Resume[]
-  activity Activity[]
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id              String           @id @default(cuid())
+  email           String           @unique
+  emailVerified   DateTime?
+  name            String?
+  passwordHash    String?
+  googleId        String?          @unique
+  tokenVersion    Int              @default(0)
+  timezone        String           @default("UTC")
+  plan            PlanTier         @default(FREE)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  draft           ResumeDraft?
+  achievements    Achievement[]
+  applications    Application[]
+  resumes         Resume[]
+  activity        Activity[]
+  usageEvents     UsageEvent[]
+  subscription    Subscription?
+  extensionTokens ExtensionToken[]
+  supportTickets  SupportTicket[]
 }
 
 model Resume {
+  id              String        @id @default(cuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title           String
+  body            String
+  structured      Json?
+  originalDocx    Bytes?
+  originalName    String?
+  template        String        @default("Classic")
   sourceVersionId String?
-  tailoredForId String?
-  @@index([userId, tailoredForId])
-  template String @default("Classic")
-  id String @id @default(cuid())
-  userId String
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  title String
-  body String
-  createdAt DateTime @default(now())
-  applications Application[]
+  tailoredForId   String?
+  createdAt       DateTime      @default(now())
+  applications    Application[]
+
   @@index([userId, createdAt])
+  @@index([userId, tailoredForId])
 }
 
 model Application {
-  history StageEvent[]
-  answers PracticeAnswer[]
-  letter String @default("")
-  followUp String?
-  listingState String @default("Unchecked")
-  checkedAt DateTime?
-  id String @id @default(cuid())
-  userId String
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  title String
-  company String
-  url String
-  description String
-  status String @default("Saved")
-  resumeId String?
-  resume Resume? @relation(fields: [resumeId], references: [id], onDelete: SetNull)
-  salaryMin Int?
-  salaryMax Int?
-  currency String?
-  createdAt DateTime @default(now())
+  id           String            @id @default(cuid())
+  userId       String
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title        String
+  company      String
+  url          String
+  description  String
+  status       ApplicationStatus @default(Saved)
+  resumeId     String?
+  resume       Resume?           @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  letter       String            @default("")
+  notes        String            @default("")
+  contactName  String?
+  contactEmail String?
+  interviewAt  DateTime?
+  followUp     String?
+  archived     Boolean           @default(false)
+  listingState String            @default("Unchecked")
+  checkedAt    DateTime?
+  salaryMin    Int?
+  salaryMax    Int?
+  currency     String?
+  createdAt    DateTime          @default(now())
+  history      StageEvent[]
+
   @@unique([userId, url])
+  @@index([userId, status])
+  @@index([userId, archived])
 }
 
 model StageEvent {
-  id String @id @default(cuid())
+  id            String            @id @default(cuid())
   applicationId String
-  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  stage String
-  resumeId String?
-  at DateTime @default(now())
+  application   Application       @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  stage         ApplicationStatus
+  resumeId      String?
+  at            DateTime          @default(now())
+
   @@index([applicationId, at])
 }
 
 model ResumeDraft {
-  userId String @id
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  title String
-  body String
+  userId   String @id
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title    String
+  body     String
   template String
-  revision Int @default(1)
+  revision Int    @default(1)
 }
 
 model Achievement {
-  id String @id @default(cuid())
-  userId String
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id        String @id @default(cuid())
+  userId    String
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   statement String
-  @@unique([userId, statement])
-}
 
-model PracticeAnswer {
-  applicationId String
-  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  question String
-  answer String
-  feedback String
-  @@id([applicationId, question])
+  @@unique([userId, statement])
 }
 
 model Activity {
   userId String
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  day String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day    String
+
   @@id([userId, day])
 }
 
 model AuthLimit {
-  key String @id
-  attempts Int
+  key       String   @id
+  attempts  Int
   expiresAt DateTime
+
+  @@index([expiresAt])
 }
 
-model Post {
+model VerificationToken {
+  id         String    @id @default(cuid())
+  identifier String
+  tokenHash  String    @unique
+  type       TokenType
+  expiresAt  DateTime
+  createdAt  DateTime  @default(now())
+
+  @@index([identifier, type])
+  @@index([expiresAt])
+}
+
+model UsageEvent {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind       String
+  units      Int      @default(1)
+  costMicros Int      @default(0)
+  meta       Json?
+  createdAt  DateTime @default(now())
+
+  @@index([userId, kind, createdAt])
+  @@index([createdAt])
+}
+
+model Subscription {
+  id               String    @id @default(cuid())
+  userId           String    @unique
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider         String
+  externalId       String?
+  plan             PlanTier  @default(FREE)
+  status           String    @default("active")
+  currentPeriodEnd DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model Job {
+  id          String    @id @default(cuid())
+  source      String
+  externalId  String
+  company     String
+  title       String
+  location    String    @default("")
+  url         String    @unique
+  description String    @default("")
+  salaryMin   Int?
+  salaryMax   Int?
+  currency    String?
+  firstSeen   DateTime  @default(now())
+  lastSeen    DateTime  @default(now())
+  closedAt    DateTime?
+
+  @@unique([source, externalId])
+  @@index([source, closedAt])
+}
+
+model ExtensionToken {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  tokenHash  String    @unique
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model SupportTicket {
   id        String   @id @default(cuid())
-  title     String
-  content   String?
-  published Boolean  @default(false)
-  authorId  String
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email     String
+  subject   String
+  message   String
+  status    String   @default("open")
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+
+  @@index([createdAt])
+}
+
+model TailorCache {
+  hash         String   @id
+  requirements Json
+  createdAt    DateTime @default(now())
 }
