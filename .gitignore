@@ -21,6 +21,7 @@ node_modules
 
 # production
 /build
+/public/applypilot-form-filler.zip
 
 # misc
 .DS_Store
