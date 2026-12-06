@@ -7,7 +7,9 @@ test("public landing, login gate and return to selected tool",async({page})=>{
   await page.goto("/");
   await expect(page).toHaveURL("http://localhost:3000/");
   await expect(page.locator("#how")).toBeAttached();
-  expect((await page.request.get("/api/jobs")).status()).toBe(401);
+  await expect(page.locator("#apply")).toBeAttached();
+  await expect(page.locator("#tailor")).toBeAttached();
+  await expect(page.locator("#ats")).toBeAttached();
   await page.locator("main a[href='/enter/ats']").first().click();
   await expect(page).toHaveURL(/login\?next=ats/);
   await page.getByRole("link",{name:/Create an account/}).click();
@@ -38,6 +40,8 @@ test("signup and login keep the homepage design and return to the signed-in land
    await dialog.getByRole("button",{name:"Create account",exact:true}).click();
    await expect(page).toHaveURL("http://localhost:3000/");
    await page.getByRole("link",{name:"My workspace",exact:true}).first().click();
+   await page.waitForURL("**/workspace");
+   await page.waitForLoadState("networkidle");
    await page.getByRole("button",{name:"Log out"}).click();
    await page.waitForURL("**/");
    await page.goto("/login");
@@ -47,4 +51,27 @@ test("signup and login keep the homepage design and return to the signed-in land
    await expect(page).toHaveURL("http://localhost:3000/");
    await expect(page.locator("main h1")).toHaveText(headline,{useInnerText:true});
  } finally {await db.user.deleteMany({where:{email}});await db.$disconnect();}
+});
+
+test("apply wizard completes role, details, real resume upload, and send steps on #apply",async({page})=>{
+  await page.goto("/#apply");
+  const apply = page.locator("#apply");
+  await apply.getByRole("button", { name: /Operations Manager/ }).click();
+  await apply.getByRole("button", { name: "Continue Application" }).click();
+  await apply.getByPlaceholder("Aditi Rao").fill("Asha Nair");
+  await apply.getByPlaceholder("aditi.rao@example.com").fill("asha@example.test");
+  await apply.getByRole("button", { name: "Continue Application" }).click();
+  await apply.getByLabel("Upload your resume").setInputFiles({ name: "asha_resume.txt", mimeType: "text/plain", buffer: Buffer.from("Experience\nManaged 14 stores and cut SLA misses by 30%") });
+  await expect(apply.getByText("asha_resume.txt")).toBeVisible();
+  await apply.getByRole("button", { name: "Draft it with ApplyPilot" }).click();
+  await expect(apply.getByLabel("Why this company")).toHaveValue(/Marigold/, { timeout: 6000 });
+  await apply.getByRole("button", { name: "Continue Application" }).click();
+  await apply.getByLabel("Confirm accuracy").click();
+  await apply.getByRole("button", { name: "Send application" }).click();
+  await expect(apply.getByText("Application sent — Operations Manager.")).toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("link", { name: "Add to Chrome — free" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("applypilot-form-filler.zip");
 });

@@ -13,6 +13,7 @@ test("private resume and application workflows survive logout", async ({ page, b
     await page.getByLabel("Password", {exact:true}).fill(password);
     await page.getByRole("button", {name:"Create account",exact:true}).click();
     await expect(page.getByRole("heading",{name:"Your workspace"})).toBeVisible();
+    await page.waitForLoadState("networkidle");
     await page.getByLabel("Version name").fill("QA resume");
     await page.getByLabel("Resume text", {exact:true}).fill("Experience\n- Built reporting tools");
     await page.getByRole("button",{name:"Save resume version"}).click();
