@@ -1,4 +1,105 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>ApplyPilot form filler</title>
-<style>body{font:14px system-ui;width:260px;padding:14px;color:#152827}h1{font-size:18px}label{display:grid;gap:2px;margin:8px 0}input,button{padding:7px;border:1px solid #aabcb8;border-radius:5px}button{background:#14534c;color:white}</style>
-<h1>Application details</h1><p>Fill empty application fields on this page. Review the form before submitting.</p>
-<form><label>First name<input name="given-name"></label><label>Last name<input name="family-name"></label><label>Email<input name="email" type="email"></label><label>Phone<input name="tel" type="tel"></label><label>Full name<input name="name"></label><label>City<input name="address-level2"></label><label>Current employer<input name="organization"></label><label>Job title<input name="organization-title"></label><label>LinkedIn<input type="url" name="linkedin"></label><label>Portfolio<input type="url" name="url"></label><label>Reusable questions and answers<textarea name="answers" rows="3" placeholder="Why this role? = Your answer"></textarea></label><label>Resume for this application<input id="resume-file" type="file" accept=".pdf,.docx"></label><button type="button" id="learn">Read contact fields from this page</button><button>Fill this page</button></form><p role="status"></p><script src="popup.js"></script></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ApplyPilot Copilot</title>
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { font: 13px/1.4 system-ui, sans-serif; width: 340px; margin: 0; padding: 14px; color: #152827; background: #fff; }
+    h1 { font-size: 16px; margin: 0 0 4px; }
+    p { margin: 0 0 10px; color: #475856; font-size: 12px; }
+    .box { border: 1px solid #d5e1de; background: #f7faf9; border-radius: 8px; padding: 10px; margin-bottom: 10px; display: grid; gap: 6px; }
+    .row { display: flex; gap: 6px; align-items: center; }
+    form { display: grid; gap: 7px; }
+    label { display: grid; gap: 3px; font-size: 12px; font-weight: 500; }
+    label.inline { display: flex; align-items: center; gap: 7px; font-weight: 500; }
+    label.inline input { width: auto; }
+    input, select, textarea, button { width: 100%; padding: 7px 8px; border: 1px solid #aabcb8; border-radius: 6px; font: inherit; background: #fff; }
+    textarea { resize: vertical; }
+    button { background: #14534c; color: #fff; border-color: #14534c; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #f3f7f6; color: #152827; border-color: #cbd8d5; font-weight: 500; }
+    button.compact { width: auto; padding: 5px 9px; font-size: 11.5px; }
+    details { border: 1px solid #e2ebe9; border-radius: 7px; padding: 8px; }
+    summary { font-size: 12px; font-weight: 600; cursor: pointer; }
+    .fields { display: grid; gap: 7px; margin-top: 8px; }
+    .meta { font-size: 11.5px; color: #3d5250; margin: 0; }
+    [role="status"] { margin: 8px 0 0; min-height: 16px; color: #14534c; font-weight: 500; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>ApplyPilot Copilot</h1>
+  <p>Sync resumes from your ApplyPilot workspace, save postings, and autofill application forms.</p>
+
+  <div class="box">
+    <div class="row">
+      <button type="button" id="sync" class="secondary">Sync ApplyPilot workspace</button>
+    </div>
+    <p class="meta" id="sync-status">Local mode — sign in at ApplyPilot to sync resumes.</p>
+    <div id="workspace-resumes" class="fields" hidden>
+      <label>Workspace resume
+        <select id="workspace-resume"></select>
+      </label>
+      <div class="row">
+        <select id="resume-format" aria-label="Resume format">
+          <option value="pdf">PDF</option>
+          <option value="docx">Word (.docx)</option>
+        </select>
+        <button type="button" id="attach-workspace-resume" class="secondary">Load resume</button>
+      </div>
+    </div>
+  </div>
+
+  <form>
+    <label>First name<input name="given-name"></label>
+    <label>Last name<input name="family-name"></label>
+    <label>Email<input name="email" type="email"></label>
+    <label>Phone<input name="tel" type="tel"></label>
+    <label>Full name<input name="name"></label>
+    <label>City<input name="address-level2"></label>
+    <label>Current employer<input name="organization"></label>
+    <label>Job title<input name="organization-title"></label>
+    <label>LinkedIn<input type="url" name="linkedin"></label>
+    <label>Portfolio<input type="url" name="url"></label>
+
+    <details>
+      <summary>ATS presets (work auth, CTC, notice, salary)</summary>
+      <div class="fields">
+        <label>Work authorization<input name="work-auth" placeholder="Yes"></label>
+        <label>Requires visa sponsorship<input name="sponsorship" placeholder="No"></label>
+        <label>Notice period<input name="notice-period" placeholder="30 days"></label>
+        <label>Current CTC / salary<input name="current-ctc" placeholder="12 LPA"></label>
+        <label>Expected salary / CTC<input name="salary" placeholder="Negotiable"></label>
+        <label>Willing to relocate<input name="relocate" placeholder="Yes"></label>
+      </div>
+    </details>
+
+    <label>Reusable questions and answers<textarea name="answers" rows="3" placeholder="Why this role? = Your answer"></textarea></label>
+    <label>Resume for this application<input id="resume-file" type="file" accept=".pdf,.docx"></label>
+    <div class="row" id="saved-resume-bar" hidden>
+      <span class="meta" id="saved-resume-name"></span>
+      <button type="button" id="clear-resume" class="secondary compact">Clear</button>
+    </div>
+
+    <label class="inline"><input type="checkbox" id="floating-toggle" checked> Show floating copilot on job sites</label>
+    <label class="inline"><input type="checkbox" id="telemetry-toggle"> Share anonymous site fill counts (opt-in)</label>
+
+    <details>
+      <summary>ApplyPilot server &amp; API token</summary>
+      <div class="fields">
+        <label>Origin<input id="app-origin" type="url" placeholder="http://localhost:3000"></label>
+        <label>Personal extension token (optional)<input id="api-token" type="password" placeholder="ap_..."></label>
+      </div>
+    </details>
+
+    <button type="submit">Fill this page</button>
+    <button type="button" id="draft-answers" class="secondary">Draft open questions from resume</button>
+    <button type="button" id="capture-job" class="secondary">Save this job to tracker</button>
+    <button type="button" id="learn" class="secondary">Read contact fields from this page</button>
+  </form>
+
+  <p role="status"></p>
+  <script src="autofill.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

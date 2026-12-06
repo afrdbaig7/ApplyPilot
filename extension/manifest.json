@@ -1,8 +1,31 @@
 {
   "manifest_version": 3,
-  "name": "ApplyPilot Form Filler",
-  "version": "1.0.0",
-  "description": "Fill contact details on the application you are reviewing.",
+  "name": "ApplyPilot Copilot",
+  "version": "2.1.0",
+  "description": "Autofill job applications, sync tailored ApplyPilot resumes, draft answers, and save postings to your tracker.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "permissions": ["activeTab", "scripting", "storage"],
-  "action": { "default_popup": "popup.html" }
+  "host_permissions": ["http://localhost:3000/*", "https://*/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://*/*", "http://localhost/*"],
+      "js": ["autofill.js", "content.js"],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ]
 }
