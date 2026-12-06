@@ -16,7 +16,6 @@ import {
   Loader2,
   MapPin,
   MousePointerClick,
-  ScanSearch,
   Send,
   ShieldAlert,
   Target,
@@ -143,11 +142,10 @@ const PHASES = [
 const PHASE_SECONDS = ["0.8", "1.6", "3.1", "3.7", "3.7"];
 
 const EXTRA_TOOLS = [
-  { href: "/enter/ghost", icon: ShieldAlert, label: "Ghost Job Detector" },
-  { href: "/enter/interview", icon: ScanSearch, label: "Interview Practice" },
-  { href: "/enter/salary", icon: IndianRupee, label: "Salary Radar" },
-  { href: "/enter/ablab", icon: FlaskConical, label: "A/B Resume Lab" },
-  { href: "/enter/streaks", icon: Flame, label: "Daily Streaks" },
+  { href: "#ghost", icon: ShieldAlert, label: "Ghost Job Detector" },
+  { href: "#salary", icon: IndianRupee, label: "Salary Radar" },
+  { href: "#ablab", icon: FlaskConical, label: "A/B Resume Lab" },
+  { href: "#streaks", icon: Flame, label: "Daily Streaks" },
 ];
 
 /* ------------------------------------------------------------------- ui  */
@@ -224,8 +222,7 @@ export function Hero() {
               transition={{ duration: 0.6, delay: 0.16 }}
               className="max-w-xl text-[17px] leading-relaxed text-muted-foreground"
             >
-              Open any job on any site — even one it has never seen — and
-              Find the right opening, tailor your resume, and keep track of each application from your first draft to your interview.
+              Save any job posting, organize tailored resume versions, and fill application forms on the current page after your review.
             </motion.p>
 
             <motion.div
@@ -239,7 +236,7 @@ export function Hero() {
                 className="h-11 gap-2 rounded-lg bg-ink px-5 text-[15px] font-medium text-white hover:bg-ink/85"
                 asChild
               >
-                <a href="/enter/apply">
+                <a href="#apply">
                   Start applying free
                   <ArrowRight className="size-4" />
                 </a>
@@ -274,7 +271,7 @@ export function Hero() {
               className="flex flex-col gap-2.5 pt-1"
             >
               <MonoLabel className="uppercase tracking-[0.12em]">
-                Only on ApplyPilot — five job search tools
+                Only on ApplyPilot — four job search tools
               </MonoLabel>
               <div className="flex flex-wrap gap-2">
                 {EXTRA_TOOLS.map((t) => (
@@ -305,7 +302,7 @@ export function Hero() {
             </div>
             <div className="absolute -bottom-4 -right-2 z-20 hidden items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium shadow-[0_2px_10px_rgba(14,21,23,0.08)] md:inline-flex">
               <MousePointerClick className="size-3.5 text-amber-600" />
-              Whole form in {company.fillSec} s
+              Preview: {company.fields.length} fields filled
             </div>
 
             <div className="relative rounded-xl border border-border bg-white p-4 shadow-[0_4px_24px_rgba(14,21,23,0.07)] sm:p-5">

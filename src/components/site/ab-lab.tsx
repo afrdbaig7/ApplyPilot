@@ -230,8 +230,7 @@ export function AbLab() {
                 {batches > 0 ? ` (${batches} run)` : ""}
               </Button>
               <p className="mt-2 text-center font-mono text-[10px] italic text-muted-foreground/80">
-                Demo data to show the live comparison — your real lab runs
-                inside the extension.
+                Interactive example — compare real Sent, Interview, and Offer counts per resume inside your workspace.
               </p>
             </div>
           </Reveal>

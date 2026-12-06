@@ -154,8 +154,7 @@ export function SalaryRadar() {
               </li>
             </ul>
             <p className="mt-4 font-mono text-[11px] italic text-muted-foreground/80">
-              Illustrative 2026 bands for India, mid-level base pay. Your real
-              band is synced to live market data in the app.
+              Illustrative 2026 planning ranges for India base compensation to help prepare your negotiation script.
             </p>
           </Reveal>
 

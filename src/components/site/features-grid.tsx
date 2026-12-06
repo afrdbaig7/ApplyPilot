@@ -5,34 +5,34 @@ import { Eyebrow, MonoLabel, Reveal } from "./section-heading";
 
 const FEATURES = [
   {
-    title: "Application autofill",
-    body: "Fills the whole application on any job site, page after page, in about 4 seconds a form — and answers the company's custom questions from what it has learned about you.",
-    tag: "3.7 s average fill",
+    title: "One-click form fill",
+    body: "Fills empty contact fields, custom answers, and your saved resume on the current application step—always leaving final review and submission to you.",
+    tag: "User-initiated fill",
   },
   {
-    title: "Design-true tailoring",
-    body: "Rewrites your bullets, summary and skills for each job, loaded with the words recruiters and ATS filters search for. Your photo, fonts, colours and layout stay untouched.",
+    title: "Design-true Word editing",
+    body: "Edit text inside your own Word (.docx) copy so tables, images, margins and styles stay untouched, or export structured Classic and Modern PDFs.",
     tag: "Your design kept",
   },
   {
-    title: "ATS score, raised in a click",
-    body: "Scored the way recruiters and applicant tracking systems read: writing, structure, parseable contact details. Every fix listed, applied in one click, with the score you'll land at.",
+    title: "ATS parseability check",
+    body: "Checks selectable text, contact details, standard section headings, date formats, and bullet clarity—plus optional keyword coverage against a posting.",
     tag: "Free, no sign-up",
   },
   {
-    title: "Best-fit job ranking",
-    body: "200,000+ open jobs checked every day and ranked against your resume, showing the skills you already have and the few you're missing — so you apply where you stand out.",
-    tag: "Ranked to your resume",
+    title: "Requirement & evidence matching",
+    body: "Compare a saved posting against your resume and verified achievements to see matched terms and missing passages before saving a tailored version.",
+    tag: "No fabricated claims",
   },
   {
-    title: "Free resume builder",
-    body: "Start from your notes, your LinkedIn or an old PDF and get a clean, ATS-friendly resume you can edit, score and download as PDF or Word. No template lock-in.",
-    tag: "No resume needed",
+    title: "Structured resume builder",
+    body: "Start from your career notes, an old PDF, or Word file and organize structured sections you can reorder, check, and export as PDF or Word.",
+    tag: "PDF & DOCX export",
   },
   {
     title: "Application tracker",
-    body: "Every resume you send is saved with the job it went to, so you always know which version a recruiter has — and which application is worth a follow-up.",
-    tag: "One resume, many jobs",
+    body: "Every resume version you send is linked to the application stage history, cover letter, notes, and follow-up reminders in your private workspace.",
+    tag: "List & Kanban views",
   },
 ];
 

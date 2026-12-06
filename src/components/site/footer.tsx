@@ -2,6 +2,7 @@
 
 import { ArrowRight, Chrome } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
 import { Logo } from "./logo";
 import { MonoLabel, Reveal } from "./section-heading";
 
@@ -12,34 +13,34 @@ const COLS: { title: string; links: { label: string; href: string }[] }[] = [
       { label: "How it works", href: "#how" },
       { label: "Features", href: "#features" },
       { label: "Application autofill", href: "#top" },
-      { label: "Resume tailoring", href: "/enter/tailor" },
-      { label: "ATS checker", href: "/enter/ats" },
-      { label: "Apply in 3 minutes", href: "/enter/apply" },
+      { label: "Resume tailoring", href: "#tailor" },
+      { label: "ATS checker", href: "#ats" },
+      { label: "Apply in 3 minutes", href: "#apply" },
     ],
   },
   {
     title: "Extra tools",
     links: [
-      { label: "Ghost Job Detector", href: "/enter/ghost" },
-      { label: "Interview Practice", href: "/enter/interview" },
-      { label: "Salary Radar", href: "/enter/salary" },
-      { label: "A/B Resume Lab", href: "/enter/ablab" },
-      { label: "Daily Streaks", href: "/enter/streaks" },
+      { label: "Ghost Job Detector", href: "#ghost" },
+      { label: "Salary Radar", href: "#salary" },
+      { label: "A/B Resume Lab", href: "#ablab" },
+      { label: "Daily Streaks", href: "#streaks" },
     ],
   },
   {
     title: "Company",
     links: [
       { label: "FAQ", href: "#faq" },
-      { label: "Careers", href: "#top" },
-      { label: "Contact", href: "#top" },
-      { label: "Privacy policy", href: "#top" },
-      { label: "Terms of service", href: "#top" },
+      { label: "Careers", href: "#apply" },
+      { label: "Contact", href: "/contact" },
+      { label: "Privacy policy", href: "/privacy" },
+      { label: "Terms of service", href: "/terms" },
     ],
   },
 ];
 
 export function Footer() {
+  const { toast } = useToast();
   return (
     <footer className="mt-auto">
       {/* final CTA */}
@@ -71,7 +72,17 @@ export function Footer() {
               className="h-11 gap-2 rounded-lg bg-teal px-5 text-[15px] font-medium text-white hover:bg-teal-strong"
               asChild
             >
-              <a href="/enter/apply">
+              <a
+                href="/applypilot-form-filler.zip"
+                download
+                onClick={() =>
+                  toast({
+                    title: "Extension downloaded",
+                    description:
+                      "Extract applypilot-form-filler.zip, open chrome://extensions with Developer mode on, and choose Load unpacked.",
+                  })
+                }
+              >
                 <Chrome className="size-4.5" />
                 Add to Chrome — free
               </a>
@@ -83,7 +94,7 @@ export function Footer() {
               asChild
             >
               <a href="#extras">
-                Try the five tools
+                Try the extra tools
                 <ArrowRight className="size-4" />
               </a>
             </Button>
@@ -106,9 +117,8 @@ export function Footer() {
             <p className="mt-4 text-sm font-medium text-foreground">
               hello@applypilot.app
             </p>
-            <p className="text-sm font-medium text-foreground">+91 99568 46866</p>
             <p className="mt-3 font-mono text-[11px] text-muted-foreground">
-              Every enquiry gets a human reply, within 12 hours.
+              Every enquiry gets a reply via support within 12 hours.
             </p>
           </div>
           {COLS.map((c) => (
@@ -135,8 +145,7 @@ export function Footer() {
           <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-muted-foreground sm:flex-row sm:px-6 lg:px-8">
             <span>© 2026 ApplyPilot Labs. All rights reserved.</span>
             <span className="font-mono text-[11px]">
-              Built as a live demo — every tool on this page runs in your
-              browser.
+              Your private workspace for tailored resumes and tracked applications.
             </span>
           </div>
         </div>

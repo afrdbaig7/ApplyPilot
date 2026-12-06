@@ -30,26 +30,25 @@ import { Logo } from "./logo";
 const LINKS = [
   { href: "#how", label: "How it works" },
   { href: "#features", label: "Features" },
-  { href: "/enter/ats", label: "ATS checker" },
-  { href: "/enter/tailor", label: "Tailoring" },
+  { href: "#ats", label: "ATS checker" },
+  { href: "#tailor", label: "Tailoring" },
   { href: "#extras", label: "Extra tools" },
-  { href: "/enter/apply", label: "Apply" },
-
+  { href: "#apply", label: "Apply" },
+  { href: "#pricing", label: "Pricing" },
   { href: "#faq", label: "FAQ" },
 ];
 
 const SEARCH_ITEMS = [
   { href: "#how", label: "How it works", icon: ListTodo, group: "Product" },
   { href: "#features", label: "Core features", icon: BadgeCheck, group: "Product" },
-  { href: "/enter/ats", label: "ATS score checker", icon: Gauge, group: "Product" },
-  { href: "/enter/tailor", label: "Resume tailoring demo", icon: FileSearch, group: "Product" },
-  { href: "/enter/apply", label: "Apply in three minutes", icon: ArrowRight, group: "Product" },
-  { href: "/enter/ghost", label: "Ghost Job Detector", icon: ScanSearch, group: "Extra tools" },
-  { href: "/enter/interview", label: "Interview Practice", icon: ScanSearch, group: "Extra tools" },
-  { href: "/enter/salary", label: "Salary Radar", icon: IndianRupee, group: "Extra tools" },
-  { href: "/enter/ablab", label: "A/B Resume Lab", icon: FlaskConical, group: "Extra tools" },
-  { href: "/enter/streaks", label: "Daily Streaks", icon: Flame, group: "Extra tools" },
-
+  { href: "#ats", label: "ATS score checker", icon: Gauge, group: "Product" },
+  { href: "#tailor", label: "Resume tailoring demo", icon: FileSearch, group: "Product" },
+  { href: "#apply", label: "Apply in three minutes", icon: ArrowRight, group: "Product" },
+  { href: "#ghost", label: "Ghost Job Detector", icon: ScanSearch, group: "Extra tools" },
+  { href: "#salary", label: "Salary Radar", icon: IndianRupee, group: "Extra tools" },
+  { href: "#ablab", label: "A/B Resume Lab", icon: FlaskConical, group: "Extra tools" },
+  { href: "#streaks", label: "Daily Streaks", icon: Flame, group: "Extra tools" },
+  { href: "#pricing", label: "Pricing", icon: BadgeCheck, group: "Company" },
   { href: "#faq", label: "FAQ", icon: BadgeCheck, group: "Company" },
 ];
 

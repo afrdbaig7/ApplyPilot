@@ -9,48 +9,29 @@ const PLANS = [
     name: "Free",
     price: "₹0",
     cadence: "forever",
-    tagline: "Everything you need to land the next one.",
+    tagline: "Everything you need to organize and track applications.",
     cta: "Start free",
     highlight: false,
     features: [
-      "ATS score + one-click fixes",
-      "Resume editor and builder",
-      "3 resume tailors a week",
-      "5 application auto-fills a week",
-      "Best-fit job ranking",
-      "Application tracker",
+      "ATS parseability & readiness checks",
+      "Resume studio & Word design editor",
+      "3 tailored resume versions per week",
+      "Application tracker & calendar reminders",
+      "Chrome autofill extension",
     ],
   },
   {
     name: "Pro",
     price: "₹499",
-    cadence: "per month",
-    tagline: "Unlimited tailoring and applying, all five extra tools.",
+    cadence: "per month (incl. 18% GST)",
+    tagline: "Unlimited tailored versions and higher daily drafting quotas.",
     cta: "Go Pro",
     highlight: true,
     features: [
-      "Unlimited tailors and auto-fills",
-      "All five extra tools unlocked",
-      "A/B Resume Lab with auto-verdicts",
-      "Mock interview rounds, unlimited",
-      "Priority job ranking + new-job alerts",
-      "2× streak XP and freeze tokens",
-      "Multi-resume locker",
-    ],
-  },
-  {
-    name: "Lifetime",
-    price: "₹9,999",
-    cadence: "one payment",
-    tagline: "Everything in Pro, for every job hunt you’ll ever run.",
-    cta: "Grab lifetime",
-    highlight: false,
-    features: [
-      "Everything in Pro, forever",
-      "Founding member badge",
-      "Early access to new tools",
-      "Priority support line",
-      "Transferable once, if you land a friend’s hunt",
+      "Unlimited tailored resume versions",
+      "Higher daily model-assisted draft quota",
+      "Resume version stage comparison",
+      "Priority email support within 12 hours",
     ],
   },
 ];
@@ -71,7 +52,7 @@ export function Pricing() {
           </p>
         </Reveal>
 
-        <div className="mt-14 grid gap-5 md:grid-cols-3">
+        <div className="mx-auto mt-14 grid max-w-4xl gap-5 md:grid-cols-2">
           {PLANS.map((p, i) => (
             <Reveal key={p.name} delay={i * 0.1}>
               <div

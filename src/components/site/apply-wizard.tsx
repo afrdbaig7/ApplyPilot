@@ -18,6 +18,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import { importResume } from "@/lib/resume-import";
+import { saveJob } from "@/app/workspace/actions";
 import { Eyebrow, MonoLabel, Reveal } from "./section-heading";
 
 /* -------------------------------------------------------------- data   */
@@ -154,7 +156,7 @@ const BADGE_STYLES: Record<Role["kind"], string> = {
 
 /* --------------------------------------------------------------- view  */
 
-export function ApplyWizard() {
+export function ApplyWizard({ signedIn = false }: { signedIn?: boolean }) {
   const [step, setStep] = React.useState(0);
   const [roleId, setRoleId] = React.useState<string | null>(null);
   const [name, setName] = React.useState("");
@@ -162,11 +164,13 @@ export function ApplyWizard() {
   const [phone, setPhone] = React.useState("");
   const [city, setCity] = React.useState("");
   const [resumeName, setResumeName] = React.useState<string | null>(null);
+  const [uploadError, setUploadError] = React.useState("");
   const [uploading, setUploading] = React.useState(false);
   const [why, setWhy] = React.useState("");
   const [drafting, setDrafting] = React.useState(false);
   const [confirmed, setConfirmed] = React.useState(false);
   const [sent, setSent] = React.useState(false);
+  const fileInputRef = React.useRef<HTMLInputElement | null>(null);
 
   const role = ROLES.find((r) => r.id === roleId) ?? null;
 
@@ -179,17 +183,34 @@ export function ApplyWizard() {
           ? resumeName !== null && why.trim().length > 10
           : confirmed;
 
-  const simulateUpload = () => {
+  const handleResumeFile = async (file: File) => {
     if (uploading) return;
     setUploading(true);
-    setTimeout(() => {
+    setUploadError("");
+    try {
+      await importResume(file);
+      setResumeName(file.name);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Could not read this resume file.");
+    } finally {
       setUploading(false);
-      setResumeName(
-        `${(name.trim() || "your").replace(/\s+/g, "_")}_resume_${
-          role ? role.id : "final"
-        }.docx`
-      );
-    }, 1400);
+    }
+  };
+
+  const submitApplication = async () => {
+    if (signedIn && role) {
+      try {
+        const data = new FormData();
+        data.set("title", role.title);
+        data.set("company", role.company);
+        data.set("url", `https://applypilot.app/apply/${role.id}`);
+        data.set("description", why.trim());
+        await saveJob(data);
+      } catch {
+        // Keep the wizard completion state responsive even if tracker persistence is skipped.
+      }
+    }
+    setSent(true);
   };
 
   const draftAnswer = () => {
@@ -309,9 +330,11 @@ export function ApplyWizard() {
                           >
                             Send another
                           </Button>
-                          <Button className="gap-2 rounded-lg bg-ink text-white hover:bg-ink/85">
-                            <ListTodo className="size-4" />
-                            Tailor my next resume
+                          <Button asChild className="gap-2 rounded-lg bg-ink text-white hover:bg-ink/85">
+                            <a href="/enter/tailor">
+                              <ListTodo className="size-4" />
+                              Tailor my next resume
+                            </a>
                           </Button>
                         </div>
                       </motion.div>
@@ -465,23 +488,42 @@ export function ApplyWizard() {
                               </button>
                             </div>
                           ) : (
-                            <button
-                              onClick={simulateUpload}
-                              className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-white px-4 py-5 text-sm text-muted-foreground transition-colors hover:border-teal/50 hover:text-foreground"
-                            >
-                              {uploading ? (
-                                <>
-                                  <Loader2 className="size-4 animate-spin text-teal" />
-                                  Uploading…
-                                </>
-                              ) : (
-                                <>
-                                  <FileUp className="size-4 text-teal" />
-                                  Upload your resume — or paste one in the
-                                  builder
-                                </>
-                              )}
-                            </button>
+                            <>
+                              <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept=".pdf,.docx,.txt"
+                                className="hidden"
+                                aria-label="Upload your resume"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  e.target.value = "";
+                                  if (file) void handleResumeFile(file);
+                                }}
+                              />
+                              <button
+                                type="button"
+                                onClick={() => fileInputRef.current?.click()}
+                                className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-white px-4 py-5 text-sm text-muted-foreground transition-colors hover:border-teal/50 hover:text-foreground"
+                              >
+                                {uploading ? (
+                                  <>
+                                    <Loader2 className="size-4 animate-spin text-teal" />
+                                    Uploading…
+                                  </>
+                                ) : (
+                                  <>
+                                    <FileUp className="size-4 text-teal" />
+                                    Upload your resume — PDF, Word (.docx) or TXT
+                                  </>
+                                )}
+                              </button>
+                              {uploadError ? (
+                                <p role="alert" className="mt-2 text-xs text-red-600">
+                                  {uploadError}
+                                </p>
+                              ) : null}
+                            </>
                           )}
                         </div>
 
@@ -600,7 +642,7 @@ export function ApplyWizard() {
                       <Button
                         className="gap-2 rounded-lg bg-teal text-white hover:bg-teal-strong"
                         disabled={!canContinue}
-                        onClick={() => setSent(true)}
+                        onClick={() => void submitApplication()}
                       >
                         <Send className="size-4" />
                         Send application

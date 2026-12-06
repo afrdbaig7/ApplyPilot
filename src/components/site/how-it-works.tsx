@@ -6,17 +6,17 @@ const STEPS = [
   {
     step: "01",
     title: "Bring the resume you already have",
-    body: "Your Word or Google Doc, exactly as you designed it — photo, fonts, colours, two columns, tables and all. No resume yet? Build one free from your notes, LinkedIn or an old PDF.",
+    body: "Import a PDF, Word (.docx), or TXT resume—or edit text inside your original Word file while keeping its tables, margins, and styles intact.",
   },
   {
     step: "02",
-    title: "Open any job, anywhere",
-    body: "A posting on LinkedIn, Naukri, Internshala or a company careers page — even one ApplyPilot has never seen. It reads the role in seconds and ranks your fit honestly, gaps included.",
+    title: "Compare against any saved posting",
+    body: "Save a posting in your workspace or capture it from your browser tab. See matched keywords, missing passages, and verified achievements side by side.",
   },
   {
     step: "03",
-    title: "Watch it fill. You hit Send.",
-    body: "ApplyPilot tailors your resume to that job, opens the application and fills it page after page — experience, uploads, custom questions. It stops at Send, so the final call stays yours.",
+    title: "Fill the page. You hit Submit.",
+    body: "Use the Chrome extension to fill your contact details, custom answers, and saved resume on the current application step—always stopping for your final review.",
   },
 ];
 
