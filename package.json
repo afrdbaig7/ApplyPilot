@@ -16,6 +16,7 @@
     "db:deploy": "prisma migrate deploy",
     "postinstall": "prisma generate",
     "test:unit": "vitest run",
+    "eval:tailor": "bun tests/evals/run-evals.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
