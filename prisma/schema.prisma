@@ -47,6 +47,7 @@ model User {
   subscription    Subscription?
   extensionTokens ExtensionToken[]
   supportTickets  SupportTicket[]
+  savedSearches   SavedSearch[]
 }
 
 model Resume {
@@ -193,23 +194,85 @@ model BillingEvent {
 }
 
 model Job {
-  id          String    @id @default(cuid())
-  source      String
-  externalId  String
-  company     String
-  title       String
-  location    String    @default("")
-  url         String    @unique
-  description String    @default("")
-  salaryMin   Int?
-  salaryMax   Int?
-  currency    String?
-  firstSeen   DateTime  @default(now())
-  lastSeen    DateTime  @default(now())
-  closedAt    DateTime?
+  id              String                    @id @default(cuid())
+  source          String
+  externalId      String
+  company         String
+  companySlug     String                    @default("")
+  title           String
+  location        String                    @default("")
+  country         String                    @default("Global")
+  remote          Boolean                   @default(false)
+  seniority       String                    @default("mid")
+  isFresher       Boolean                   @default(false)
+  employmentType  String                    @default("full-time")
+  postedAt        DateTime                  @default(now())
+  skills          String[]                  @default([])
+  url             String                    @unique
+  description     String                    @default("")
+  descriptionHtml String                    @default("")
+  salaryMin       Int?
+  salaryMax       Int?
+  currency        String?
+  firstSeen       DateTime                  @default(now())
+  lastSeen        DateTime                  @default(now())
+  closedAt        DateTime?
+  searchVector    Unsupported("tsvector")?  @default(dbgenerated())
 
   @@unique([source, externalId])
   @@index([source, closedAt])
+  @@index([closedAt, postedAt])
+  @@index([country, closedAt])
+  @@index([companySlug, closedAt])
+}
+
+model JobSource {
+  id                  String    @id @default(cuid())
+  source              String
+  slug                String
+  name                String
+  country             String    @default("Global")
+  active              Boolean   @default(true)
+  consecutiveFailures Int       @default(0)
+  lastOkAt            DateTime?
+  lastError           String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@unique([source, slug])
+  @@index([active])
+}
+
+model IngestRun {
+  id         String    @id @default(cuid())
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  sourceSlug String
+  source     String    @default("")
+  fetched    Int       @default(0)
+  upserted   Int       @default(0)
+  closed     Int       @default(0)
+  error      String?
+
+  @@index([sourceSlug, startedAt])
+  @@index([startedAt])
+}
+
+model SavedSearch {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  query      String    @default("")
+  country    String    @default("")
+  remote     Boolean   @default(false)
+  fresher    Boolean   @default(false)
+  frequency  String    @default("weekly")
+  unsubToken String    @unique
+  lastSentAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+  @@index([frequency, lastSentAt])
 }
 
 model ExtensionToken {
