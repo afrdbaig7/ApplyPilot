@@ -3,7 +3,7 @@ import { authenticateExtensionRequest } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { requirements } from "@/lib/application-kit";
 import { detectedSkills } from "@/lib/skill-fit";
-import { checkAndRecordUsage } from "@/lib/usage";
+import { checkAndRecordUsage, reconcileModelUsage } from "@/lib/usage";
 
 const answerSchema = z.object({
   question: z.string().trim().min(1).max(1000),
@@ -92,12 +92,27 @@ export async function POST(request: Request) {
           signal: AbortSignal.timeout(20000),
         });
         if (response.ok) {
-          const text = (await response.json()).choices?.[0]?.message?.content;
+          const payload = await response.json();
+          const text = payload?.choices?.[0]?.message?.content;
           if (typeof text === "string" && text.trim()) {
+            await reconcileModelUsage(quota.eventId, payload?.usage, {
+              model: modelName,
+              source: "extension_answer",
+            });
             return Response.json({ answer: text.trim(), source: "model" });
           }
         }
+        await reconcileModelUsage(quota.eventId, null, {
+          failed: true,
+          model: modelName,
+          source: "extension_answer",
+        });
       } catch {
+        await reconcileModelUsage(quota.eventId, null, {
+          failed: true,
+          model: modelName,
+          source: "extension_answer",
+        });
         // Fall back to deterministic evidence draft.
       }
     }
