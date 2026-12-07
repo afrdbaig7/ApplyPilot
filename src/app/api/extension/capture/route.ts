@@ -2,6 +2,7 @@ import { z } from "zod";
 import { authenticateExtensionRequest } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatDayInZone } from "@/lib/job-tools";
+import { FUNNEL_EVENTS, trackActivationIfEligible, trackEvent } from "@/lib/telemetry";
 
 const captureSchema = z.object({
   title: z.string().trim().min(1).max(160),
@@ -72,6 +73,13 @@ export async function POST(request: Request) {
     });
     return application;
   });
+
+  await trackEvent(
+    userId,
+    parsed.data.status === "Applied" ? FUNNEL_EVENTS.MARKED_APPLIED : FUNNEL_EVENTS.JOB_SAVED,
+    { source: "extension" },
+  );
+  await trackActivationIfEligible(userId, "saved_application");
 
   return Response.json({
     ok: true,

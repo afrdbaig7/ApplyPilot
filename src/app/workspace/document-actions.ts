@@ -4,6 +4,7 @@ import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { templates } from "@/lib/document-style";
 import { checkAndRecordUsage } from "@/lib/usage";
+import { FUNNEL_EVENTS, trackEvent } from "@/lib/telemetry";
 
 export async function readPdf(file: File): Promise<{ text: string } | { error: string }> {
   const userId = await requireOwner();
@@ -28,6 +29,7 @@ export async function readPdf(file: File): Promise<{ text: string } | { error: s
       if (!pages.some(Boolean)) {
         return { error: "This PDF has no selectable text. Run OCR or upload a Word (.docx) or text file." };
       }
+      await trackEvent(userId, FUNNEL_EVENTS.RESUME_UPLOADED, { source: "pdf" });
       return { text: pages.join("\f") };
     } finally {
       await pdf.cleanup();

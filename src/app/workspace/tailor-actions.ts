@@ -10,6 +10,7 @@ import { TAILOR_EDITS_SYSTEM_PROMPT, tailorEditsResponseSchema } from "@/lib/pro
 import { mapRequirementsToEvidence, type EvidenceCoverageReport } from "@/lib/tailor-evidence";
 import { verifyTailoredEdit, type GuardedTailorEdit } from "@/lib/tailor-guard";
 import { extractRequirementsStructured } from "@/lib/tailor-requirements";
+import { FUNNEL_EVENTS, trackEvent } from "@/lib/telemetry";
 import { checkAndRecordUsage, reconcileModelUsage } from "@/lib/usage";
 
 const suggestSchema = z.object({
@@ -75,6 +76,8 @@ export async function suggestTailoring(raw: {
   if (!tailorQuota.allowed) {
     return { ok: false, error: tailorQuota.reason };
   }
+
+  await trackEvent(userId, FUNNEL_EVENTS.TAILORING_STARTED, { applicationId: job.id });
 
   const achievementList = achievements.map((a) => a.statement);
   const useModel = Boolean(consentAt) && isModelConfigured();

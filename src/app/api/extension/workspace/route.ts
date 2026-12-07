@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { authenticateExtensionRequest } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { FUNNEL_EVENTS, trackEvent } from "@/lib/telemetry";
 
 function normalizeQuestion(q: string): string {
   return q
@@ -53,6 +54,8 @@ export async function GET(request: Request) {
     user?.plan === "PRO"
       ? Number(process.env.PRO_DAILY_MODEL_LIMIT || 200)
       : Number(process.env.FREE_DAILY_MODEL_LIMIT || 10);
+
+  await trackEvent(userId, FUNNEL_EVENTS.EXTENSION_CONNECTED, { resumes: resumes.length });
 
   return Response.json(
     {

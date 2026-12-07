@@ -8,7 +8,7 @@ import { formatDayInZone, statuses } from "@/lib/job-tools";
 import { parseStructuredResume } from "@/lib/resume-model";
 import { checkAndRecordUsage } from "@/lib/usage";
 import { maybeRewardReferral } from "@/lib/referrals";
-import { trackEvent } from "@/lib/telemetry";
+import { FUNNEL_EVENTS, trackActivationIfEligible, trackEvent } from "@/lib/telemetry";
 
 const titleSchema = z.string().trim().min(1).max(160);
 const bodySchema = z.string().trim().min(1).max(50000);
@@ -72,7 +72,9 @@ export async function saveResume(form: FormData) {
   });
 
   await maybeRewardReferral(userId).catch(() => {});
-  await trackEvent(userId, "resume_saved", { tailored: Boolean(tailoredForId) });
+  await trackEvent(userId, tailoredForId ? FUNNEL_EVENTS.EDITS_ACCEPTED : FUNNEL_EVENTS.RESUME_UPLOADED, {
+    tailored: Boolean(tailoredForId),
+  });
   revalidatePath("/workspace", "layout");
   revalidatePath("/workspace");
   return "Resume version saved.";
@@ -125,7 +127,8 @@ export async function saveJob(form: FormData) {
     update: {},
   });
   await recordUserActivity(userId);
-  await trackEvent(userId, "application_saved");
+  await trackEvent(userId, FUNNEL_EVENTS.JOB_SAVED, { source: "tracker" });
+  await trackActivationIfEligible(userId, "saved_application");
   revalidatePath("/workspace");
   return duplicate
     ? "Posting saved (note: you already track another role with this company and title)."

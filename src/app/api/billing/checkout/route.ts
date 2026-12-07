@@ -1,6 +1,7 @@
 import { getSessionUserId } from "@/lib/auth";
 import { billingProvider, calculateGstBreakdown } from "@/lib/billing";
 import { db } from "@/lib/db";
+import { FUNNEL_EVENTS, trackEvent } from "@/lib/telemetry";
 
 export async function POST() {
   const userId = await getSessionUserId();
@@ -16,6 +17,8 @@ export async function POST() {
 
   const user = await db.user.findUnique({ where: { id: userId }, select: { email: true, name: true, plan: true } });
   if (!user) return Response.json({ error: "Account not found" }, { status: 404 });
+
+  await trackEvent(userId, FUNNEL_EVENTS.UPGRADE_CLICKED, { provider });
 
   const origin = process.env.NEXTAUTH_URL || "http://localhost:3000";
 

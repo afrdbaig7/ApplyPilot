@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { maybeRewardReferral } from "@/lib/referrals";
+import { FUNNEL_EVENTS, trackActivationIfEligible, trackEvent } from "@/lib/telemetry";
 
 const saveJobSchema = z.object({
   title: z.string().trim().min(1).max(200),
@@ -70,6 +71,8 @@ export async function saveJobToTracker(raw: {
   });
 
   await maybeRewardReferral(userId).catch(() => {});
+  await trackEvent(userId, FUNNEL_EVENTS.JOB_SAVED, { source: "job_feed" });
+  await trackActivationIfEligible(userId, "saved_application");
   revalidatePath("/workspace");
   revalidatePath("/jobs");
   return { ok: true as const, alreadySaved: false, applicationId: created.id };

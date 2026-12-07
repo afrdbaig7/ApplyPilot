@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { authenticateExtensionRequest } from "@/lib/auth";
+import { FUNNEL_EVENTS, trackEvent } from "@/lib/telemetry";
 import { checkAndRecordUsage } from "@/lib/usage";
 
 const telemetrySchema = z.object({
@@ -29,6 +30,11 @@ export async function POST(request: Request) {
       filledCount: parsed.data.filledCount,
       unansweredCount: parsed.data.unansweredCount,
     },
+  });
+
+  await trackEvent(userId, FUNNEL_EVENTS.EXTENSION_FILL, {
+    filledCount: parsed.data.filledCount,
+    unansweredCount: parsed.data.unansweredCount,
   });
 
   return Response.json({ ok: true });
