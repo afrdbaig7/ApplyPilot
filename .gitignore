@@ -22,6 +22,7 @@ node_modules
 # production
 /build
 /public/applypilot-form-filler.zip
+/public/applypilot-copilot-firefox.zip
 
 # misc
 .DS_Store
