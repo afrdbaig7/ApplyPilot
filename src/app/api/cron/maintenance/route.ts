@@ -3,7 +3,6 @@ import { cleanupExpiredAuthRecords } from "@/lib/accounts";
 import { cleanupOldBillingEvents, expireStaleSubscriptions } from "@/lib/billing";
 import { db } from "@/lib/db";
 import { sendFollowUpReminderEmail } from "@/lib/email";
-import { ingestJobs } from "@/lib/jobs";
 
 export async function POST(request: Request) {
   const secret = process.env.CRON_SECRET;
@@ -37,15 +36,11 @@ export async function POST(request: Request) {
     }
   }
 
-  const syncJobs = new URL(request.url).searchParams.get("jobs") === "1";
-  const jobResult = syncJobs ? await ingestJobs() : { upserted: 0 };
-
   return Response.json({
     ok: true,
     cleanup,
     expiredSubscriptions,
     prunedBillingEvents,
     remindersSent,
-    ...jobResult,
   });
 }
