@@ -1,6 +1,7 @@
 export const destinations: Record<string, string> = {
   home: "/",
   workspace: "/workspace",
+  jobs: "/jobs",
   apply: "/workspace#tracker",
   tailor: "/workspace#resumes",
   ats: "/workspace/tools#ats",
