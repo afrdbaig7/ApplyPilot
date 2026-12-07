@@ -142,6 +142,9 @@
         } else if (res?.unauthenticated) {
           statusEl.textContent = "Sign in to ApplyPilot to draft from your resume.";
           return;
+        } else if (res?.error === "model_unavailable") {
+          statusEl.textContent = res.message || "Model unavailable — add a BYOK key in options or enter manually.";
+          return;
         }
       }
       statusEl.textContent = drafted

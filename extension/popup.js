@@ -316,6 +316,7 @@ document.getElementById("draft-answers").addEventListener("click", async () => {
     statusEl.textContent = "Drafting answers from your resume…";
 
     const drafted = [];
+    let modelUnavailableMsg = "";
     for (const prompt of prompts) {
       const res = await chrome.runtime.sendMessage({
         type: "APPLYPILOT_DRAFT_ANSWER",
@@ -330,6 +331,10 @@ document.getElementById("draft-answers").addEventListener("click", async () => {
       if (res?.unauthenticated) {
         statusEl.textContent = "Sign in and sync ApplyPilot first to draft answers.";
         return;
+      }
+      if (res?.error === "model_unavailable") {
+        modelUnavailableMsg = res.message || "No AI model configured. Add a key in extension options or enter manually.";
+        continue;
       }
       if (res?.ok && res.answer) {
         drafted.push({ idx: prompt.idx, answer: res.answer });
@@ -351,10 +356,24 @@ document.getElementById("draft-answers").addEventListener("click", async () => {
       });
       statusEl.textContent = `Drafted ${drafted.length} answer(s) grounded in your resume.`;
     } else {
-      statusEl.textContent = "Could not draft answers right now.";
+      statusEl.textContent = modelUnavailableMsg || "Could not draft answers right now.";
     }
   } catch {
     statusEl.textContent = "Open an application form in a regular browser tab and try again.";
+  }
+});
+
+document.getElementById("open-sidepanel")?.addEventListener("click", async () => {
+  try {
+    const win = await chrome.windows?.getCurrent();
+    if (chrome.sidePanel?.open && win?.id) {
+      await chrome.sidePanel.open({ windowId: win.id });
+      window.close();
+      return;
+    }
+    statusEl.textContent = "Side panel unavailable in this browser view; continue using the popup.";
+  } catch {
+    statusEl.textContent = "Open Side Panel from Chrome's toolbar to review across iframes.";
   }
 });
 
