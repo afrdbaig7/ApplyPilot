@@ -36,9 +36,11 @@ export default function TermsPage() {
       <section className="space-y-2">
         <h2 className="text-xl font-semibold">3. Subscriptions, GST &amp; refunds</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Paid Pro plans are billed monthly (inclusive of applicable 18% GST in India). You may cancel anytime
-          before the next billing period. Refunds for duplicate or accidental charges within 7 days can be
-          requested via{" "}
+          Paid Pro plans are billed monthly via recurring Razorpay Subscriptions or Stripe Checkout (INR 499/month,
+          inclusive of 18% GST in India). Subscriptions renew automatically each monthly cycle until cancelled before
+          renewal. If a subscription is cancelled, halted, fails renewal payment, is refunded, or reaches the end of
+          its paid period without renewal, your account automatically downgrades to the Free plan. Refunds for
+          duplicate or accidental charges within 7 days can be requested via{" "}
           <Link href="/contact" className="underline">
             Support
           </Link>

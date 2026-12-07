@@ -56,8 +56,6 @@ model Resume {
   title           String
   body            String
   structured      Json?
-  originalDocx    Bytes?
-  originalName    String?
   template        String        @default("Classic")
   sourceVersionId String?
   tailoredForId   String?
@@ -181,6 +179,17 @@ model Subscription {
   currentPeriodEnd DateTime?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
+
+  @@index([externalId])
+}
+
+model BillingEvent {
+  id        String   @id
+  provider  String
+  eventType String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 model Job {

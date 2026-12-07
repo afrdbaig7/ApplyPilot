@@ -4,57 +4,88 @@ import { db } from "@/lib/db";
 
 export async function POST() {
   const userId = await getSessionUserId();
-  if (!userId) return Response.json({ error: "Sign in to manage billing." }, { status: 401 });
+  if (!userId) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
   const provider = billingProvider();
-  const user = await db.user.findUnique({ where: { id: userId }, select: { email: true } });
-  const breakdown = calculateGstBreakdown();
+  if (provider === "none") {
+    return Response.json(
+      { error: "Subscription billing is not configured on this deployment yet.", pricing: calculateGstBreakdown() },
+      { status: 503 },
+    );
+  }
+
+  const user = await db.user.findUnique({ where: { id: userId }, select: { email: true, name: true, plan: true } });
+  if (!user) return Response.json({ error: "Account not found" }, { status: 404 });
+
+  const origin = process.env.NEXTAUTH_URL || "http://localhost:3000";
 
   if (provider === "razorpay") {
-    const auth = Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString("base64");
-    const res = await fetch("https://api.razorpay.com/v1/payment_links", {
+    const basic = Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString("base64");
+    const response = await fetch("https://api.razorpay.com/v1/subscriptions", {
       method: "POST",
-      headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
+      headers: {
+        Authorization: `Basic ${basic}`,
+        "Content-Type": "application/json",
+      },
       body: JSON.stringify({
-        amount: breakdown.totalInr * 100,
-        currency: "INR",
-        description: "ApplyPilot Pro (Monthly · incl. 18% GST)",
-        customer: { email: user?.email },
-        notes: { userId, plan: "PRO" },
+        plan_id: process.env.RAZORPAY_PLAN_ID,
+        total_count: 120,
+        quantity: 1,
+        customer_notify: 1,
+        notes: { userId, userEmail: user.email, plan: "PRO" },
       }),
+      signal: AbortSignal.timeout(15000),
     });
-    if (!res.ok) return Response.json({ error: "Could not initialize Razorpay checkout." }, { status: 502 });
-    const link = (await res.json()) as { short_url?: string };
-    return Response.json({ provider, url: link.short_url, breakdown });
+    if (!response.ok) {
+      return Response.json({ error: "Unable to create Razorpay subscription checkout." }, { status: 502 });
+    }
+    const data = await response.json();
+
+    if (typeof data.id === "string" && user.plan !== "PRO") {
+      await db.subscription.upsert({
+        where: { userId },
+        create: {
+          userId,
+          provider: "razorpay",
+          externalId: data.id,
+          plan: "FREE",
+          status: "created",
+        },
+        update: {
+          provider: "razorpay",
+          externalId: data.id,
+          status: "created",
+        },
+      });
+    }
+
+    return Response.json({ url: data.short_url, subscriptionId: data.id, provider: "razorpay" });
   }
 
-  if (provider === "stripe") {
-    const origin = (process.env.NEXTAUTH_URL || "http://localhost:3000").replace(/\/$/, "");
-    const params = new URLSearchParams({
-      mode: "subscription",
-      "line_items[0][price]": process.env.STRIPE_PRICE_ID!,
-      "line_items[0][quantity]": "1",
-      success_url: `${origin}/workspace/account?upgraded=1`,
-      cancel_url: `${origin}/workspace/account`,
-      client_reference_id: userId,
-    });
-    if (user?.email) params.set("customer_email", user.email);
-    const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}` },
-      body: params,
-    });
-    if (!res.ok) return Response.json({ error: "Could not initialize Stripe checkout." }, { status: 502 });
-    const session = (await res.json()) as { url?: string };
-    return Response.json({ provider, url: session.url, breakdown });
-  }
+  const params = new URLSearchParams({
+    mode: "subscription",
+    success_url: `${origin}/workspace/account?checkout=success`,
+    cancel_url: `${origin}/workspace/account?checkout=cancel`,
+    client_reference_id: userId,
+    customer_email: user.email,
+    "line_items[0][price]": process.env.STRIPE_PRO_PRICE_ID!,
+    "line_items[0][quantity]": "1",
+    "metadata[userId]": userId,
+    "subscription_data[metadata][userId]": userId,
+  });
 
-  return Response.json(
-    {
-      provider: "none",
-      error: "Configure RAZORPAY_KEY_ID/RAZORPAY_KEY_SECRET or STRIPE_SECRET_KEY/STRIPE_PRICE_ID to enable live billing.",
-      breakdown,
+  const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
+      "Content-Type": "application/x-www-form-urlencoded",
     },
-    { status: 503 }
-  );
+    body: params.toString(),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) {
+    return Response.json({ error: "Unable to create Stripe checkout session." }, { status: 502 });
+  }
+  const data = await response.json();
+  return Response.json({ url: data.url, sessionId: data.id, provider: "stripe" });
 }

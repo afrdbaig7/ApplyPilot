@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { cleanupExpiredAuthRecords } from "@/lib/accounts";
+import { cleanupOldBillingEvents, expireStaleSubscriptions } from "@/lib/billing";
 import { db } from "@/lib/db";
 import { sendFollowUpReminderEmail } from "@/lib/email";
 import { ingestJobs } from "@/lib/jobs";
@@ -13,7 +14,11 @@ export async function POST(request: Request) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const cleanup = await cleanupExpiredAuthRecords();
+  const [cleanup, expiredSubscriptions, prunedBillingEvents] = await Promise.all([
+    cleanupExpiredAuthRecords(),
+    expireStaleSubscriptions(),
+    cleanupOldBillingEvents(),
+  ]);
 
   const todayUtc = new Date().toISOString().slice(0, 10);
   const dueReminders = await db.application.findMany({
@@ -35,5 +40,12 @@ export async function POST(request: Request) {
   const syncJobs = new URL(request.url).searchParams.get("jobs") === "1";
   const jobResult = syncJobs ? await ingestJobs() : { upserted: 0 };
 
-  return Response.json({ ok: true, cleanup, remindersSent, ...jobResult });
+  return Response.json({
+    ok: true,
+    cleanup,
+    expiredSubscriptions,
+    prunedBillingEvents,
+    remindersSent,
+    ...jobResult,
+  });
 }
