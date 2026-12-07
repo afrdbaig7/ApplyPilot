@@ -1,9 +1,14 @@
-import { describe, expect, it } from "vitest";
-import { zipSync, strToU8 } from "fflate";
+import { createHmac } from "node:crypto";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it, vi } from "vitest";
 import { scoreResumeReadiness } from "@/lib/ats-score";
 import { hashDescription, requirements, writingSuggestions } from "@/lib/application-kit";
 import { formatDayInZone, keywords, overlap, streak, tailorResume } from "@/lib/job-tools";
-import { openWord } from "@/lib/original-word";
+import { calculateModelCostMicros } from "@/lib/usage";
+import { verifyRazorpaySignature, verifyStripeSignature } from "@/lib/billing";
+import { extractClientIp, verifyTurnstile } from "@/lib/accounts";
+import { isEmailVerificationRequired } from "@/lib/auth";
 import { formatStructuredResume, parseStructuredResume, safeExportFilename } from "@/lib/resume-model";
 import { detectedSkills, fitFor } from "@/lib/skill-fit";
 
@@ -75,7 +80,7 @@ describe("application-kit", () => {
   });
 });
 
-describe("resume-model & original-word", () => {
+describe("resume-model & phase0 foundations", () => {
   it("parses and reformats structured resume sections and export filenames", () => {
     const raw = "Asha Nair\nasha@example.com\n\nExperience\nAnalyst · Acme · 2023\n- Built SQL reports\n\nSkills\nSQL, Python";
     const parsed = parseStructuredResume(raw);
@@ -86,9 +91,92 @@ describe("resume-model & original-word", () => {
     expect(safeExportFilename("Asha Nair", "Senior Analyst")).toBe("asha-nair-senior-analyst");
   });
 
-  it("validates DOCX archive requirements and size limits in openWord", () => {
-    expect(() => openWord(new Uint8Array(6 * 1024 * 1024))).toThrow(/5 MB/);
-    const notDocx = zipSync({ "hello.txt": strToU8("hi") });
-    expect(() => openWord(new Uint8Array(notDocx))).toThrow(/Choose a DOCX file/);
+  it("calculates token-based model cost in micros", () => {
+    expect(calculateModelCostMicros(0, 0)).toBe(0);
+    expect(
+      calculateModelCostMicros(1000, 500, { inputMicrosPer1k: 200, outputMicrosPer1k: 800 }),
+    ).toBe(600);
+    expect(calculateModelCostMicros(1, 0, { inputMicrosPer1k: 150, outputMicrosPer1k: 600 })).toBe(1);
+  });
+
+  it("verifies Razorpay and Stripe webhook signatures and rejects tampering or stale timestamps", () => {
+    const body = '{"event":"subscription.charged"}';
+    const rzpSecret = "rzp_secret_123";
+    const rzpSig = createHmac("sha256", rzpSecret).update(body).digest("hex");
+    expect(verifyRazorpaySignature(body, rzpSig, rzpSecret)).toBe(true);
+    expect(verifyRazorpaySignature(body + " ", rzpSig, rzpSecret)).toBe(false);
+
+    const stripeSecret = "whsec_test_123";
+    const now = 1_750_000_000;
+    const stripeSigHex = createHmac("sha256", stripeSecret).update(`${now}.${body}`).digest("hex");
+    const stripeHeader = `t=${now},v1=${stripeSigHex}`;
+    expect(verifyStripeSignature(body, stripeHeader, stripeSecret, 300, now + 60)).toBe(true);
+    expect(verifyStripeSignature(body, stripeHeader, stripeSecret, 300, now + 600)).toBe(false);
+    expect(verifyStripeSignature(body, `t=${now},v1=deadbeef`, stripeSecret, 300, now)).toBe(false);
+  });
+
+  it("extracts client IP from trusted proxy headers without trusting spoofed x-forwarded-for prefixes", () => {
+    const mkLookup = (map: Record<string, string>) => (name: string) => map[name.toLowerCase()];
+    expect(
+      extractClientIp(
+        mkLookup({ "x-forwarded-for": "1.2.3.4, 198.51.100.22", "cf-connecting-ip": "203.0.113.9" }),
+        undefined,
+      ),
+    ).toBe("203.0.113.9");
+    expect(
+      extractClientIp(mkLookup({ "x-forwarded-for": "1.2.3.4, 198.51.100.22" }), undefined),
+    ).toBe("198.51.100.22");
+    expect(
+      extractClientIp(
+        mkLookup({ "x-edge-client-ip": "192.0.2.44", "cf-connecting-ip": "203.0.113.9" }),
+        "x-edge-client-ip",
+      ),
+    ).toBe("192.0.2.44");
+  });
+
+  it("fails closed on Turnstile and email verification in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "");
+    vi.stubEnv("REQUIRE_EMAIL_VERIFICATION", "");
+    expect(await verifyTurnstile(null, "127.0.0.1")).toBe(false);
+    expect(isEmailVerificationRequired()).toBe(true);
+
+    vi.stubEnv("NODE_ENV", "test");
+    expect(await verifyTurnstile(null, "127.0.0.1")).toBe(true);
+    expect(isEmailVerificationRequired()).toBe(false);
+    vi.unstubAllEnvs();
+  });
+
+  it("contains zero removed demo anchors, Drive/Docs CSP origins, or Word design residues in src/", () => {
+    const bannedPatterns = [
+      "/enter/ghost",
+      "#apply",
+      "#tailor",
+      "#ghost",
+      "#salary",
+      "#ablab",
+      "#streaks",
+      "originalDocx",
+      "originalName",
+      "design-editor",
+      "original-word",
+      "drive-client",
+      "apis.google.com",
+      "docs.google.com",
+      "drive.google.com",
+      "www.googleapis.com",
+    ];
+    const collectFiles = (dir: string): string[] =>
+      readdirSync(dir).flatMap((entry) => {
+        const full = path.join(dir, entry);
+        return statSync(full).isDirectory() ? collectFiles(full) : [full];
+      });
+    const srcFiles = collectFiles(path.resolve("src")).filter((f) => /\.(ts|tsx)$/.test(f));
+    for (const file of srcFiles) {
+      const content = readFileSync(file, "utf8");
+      for (const pattern of bannedPatterns) {
+        expect(content, `${file} contains removed residue ${pattern}`).not.toContain(pattern);
+      }
+    }
   });
 });

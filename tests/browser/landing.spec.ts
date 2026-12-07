@@ -7,8 +7,8 @@ test("public landing, login gate and return to selected tool",async({page})=>{
   await page.goto("/");
   await expect(page).toHaveURL("http://localhost:3000/");
   await expect(page.locator("#how")).toBeAttached();
-  await expect(page.locator("#apply")).toBeAttached();
-  await expect(page.locator("#tailor")).toBeAttached();
+  await expect(page.locator("#features")).toBeAttached();
+  await expect(page.locator("#pricing")).toBeAttached();
   await expect(page.locator("#ats")).toBeAttached();
   await page.locator("main a[href='/enter/ats']").first().click();
   await expect(page).toHaveURL(/login\?next=ats/);
@@ -53,25 +53,40 @@ test("signup and login keep the homepage design and return to the signed-in land
  } finally {await db.user.deleteMany({where:{email}});await db.$disconnect();}
 });
 
-test("apply wizard completes role, details, real resume upload, and send steps on #apply",async({page})=>{
-  await page.goto("/#apply");
-  const apply = page.locator("#apply");
-  await apply.getByRole("button", { name: /Operations Manager/ }).click();
-  await apply.getByRole("button", { name: "Continue Application" }).click();
-  await apply.getByPlaceholder("Aditi Rao").fill("Asha Nair");
-  await apply.getByPlaceholder("aditi.rao@example.com").fill("asha@example.test");
-  await apply.getByRole("button", { name: "Continue Application" }).click();
-  await apply.getByLabel("Upload your resume").setInputFiles({ name: "asha_resume.txt", mimeType: "text/plain", buffer: Buffer.from("Experience\nManaged 14 stores and cut SLA misses by 30%") });
-  await expect(apply.getByText("asha_resume.txt")).toBeVisible();
-  await apply.getByRole("button", { name: "Draft it with ApplyPilot" }).click();
-  await expect(apply.getByLabel("Why this company")).toHaveValue(/Marigold/, { timeout: 6000 });
-  await apply.getByRole("button", { name: "Continue Application" }).click();
-  await apply.getByLabel("Confirm accuracy").click();
-  await apply.getByRole("button", { name: "Send application" }).click();
-  await expect(apply.getByText("Application sent — Operations Manager.")).toBeVisible();
+test("landing funnel runs ATS readiness check, links to signup, has no dead anchors, and downloads extension", async ({ page }) => {
+  await page.goto("/");
+
+  for (const removedId of ["#apply", "#ghost", "#salary", "#ablab", "#streaks", "#tailor"]) {
+    await expect(page.locator(removedId)).toHaveCount(0);
+    await expect(page.locator(`a[href*="${removedId}"]`)).toHaveCount(0);
+  }
+
+  const deadHashes = await page.evaluate(() => {
+    const missing: string[] = [];
+    for (const anchor of Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'))) {
+      const hash = anchor.getAttribute("href");
+      if (!hash || hash === "#") continue;
+      if (!document.getElementById(hash.slice(1))) missing.push(hash);
+    }
+    return missing;
+  });
+  expect(deadHashes).toEqual([]);
+
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("link", { name: "Add to Chrome — free" }).click(),
+    page.getByRole("link", { name: "Add to Chrome — free" }).first().click(),
   ]);
   expect(download.suggestedFilename()).toBe("applypilot-form-filler.zip");
+
+  const ats = page.locator("#ats");
+  await ats.getByLabel("Upload resume for ATS check").setInputFiles({
+    name: "asha_resume.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Asha Nair\nasha@example.test\n\nExperience\n- Managed 14 stores and cut SLA misses by 30% in 2024\n\nSkills\nOperations, SQL"),
+  });
+  await expect(ats.getByText("Resume writing score")).toBeVisible();
+  const cta = ats.getByRole("link", { name: "Create free account" });
+  await expect(cta).toHaveAttribute("href", "/signup?next=workspace");
+  await cta.click();
+  await expect(page).toHaveURL(/\/signup\?next=workspace/);
 });
