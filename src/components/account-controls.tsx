@@ -11,7 +11,20 @@ import {
   revokeExtensionToken,
   updateProfileSettings,
 } from "@/app/workspace/account/actions";
+import { savePublicProfile } from "@/app/workspace/profile/actions";
+import { PROFILE_SECTIONS } from "@/lib/profiles";
 import { TaskForm } from "@/components/task-form";
+
+type PublicProfileProps = {
+  slug: string;
+  enabled: boolean;
+  headline: string;
+  bio: string;
+  visibleSections: string[];
+  showEmail: boolean;
+  showPhone: boolean;
+  allowIndexing: boolean;
+};
 
 type Props = {
   user: {
@@ -25,6 +38,7 @@ type Props = {
   tokens: { id: string; name: string; createdAt: string; lastUsedAt: string | null; expiresAt?: string | null }[];
   billingConfigured: boolean;
   gstSummary: { totalInr: number; baseInr: number; gstInr: number };
+  profile?: PublicProfileProps | null;
 };
 
 const COMMON_TIMEZONES = [
@@ -37,7 +51,7 @@ const COMMON_TIMEZONES = [
   "Asia/Singapore",
 ];
 
-export function AccountControls({ user, tokens, billingConfigured, gstSummary }: Props) {
+export function AccountControls({ user, tokens, billingConfigured, gstSummary, profile }: Props) {
   const [newToken, setNewToken] = useState("");
   const [tokenName, setTokenName] = useState("");
   const [tokenMsg, setTokenMsg] = useState("");
@@ -183,6 +197,67 @@ export function AccountControls({ user, tokens, billingConfigured, gstSummary }:
             </button>
           )}
           {billingMsg && <p role="status">{billingMsg}</p>}
+        </section>
+
+        <section className="work-card">
+          <h2>Public profile (opt-in)</h2>
+          <p>Disabled by default. Email and phone remain hidden unless you explicitly tick them below.</p>
+          <TaskForm action={savePublicProfile} submit="Save public profile">
+            <label className="inline-check">
+              <input type="checkbox" name="enabled" defaultChecked={profile?.enabled ?? false} />
+              Publish my profile at /p/slug
+            </label>
+            <label>
+              Profile handle (slug)
+              <input
+                name="slug"
+                required
+                minLength={3}
+                maxLength={40}
+                defaultValue={profile?.slug ?? ""}
+                placeholder="asha-nair"
+              />
+            </label>
+            <label>
+              Headline
+              <input name="headline" maxLength={160} defaultValue={profile?.headline ?? ""} placeholder="Backend Engineer · TypeScript & SQL" />
+            </label>
+            <label>
+              Short bio
+              <textarea name="bio" rows={3} maxLength={1000} defaultValue={profile?.bio ?? ""} />
+            </label>
+            <fieldset style={{ border: "none", padding: 0, margin: "6px 0" }}>
+              <legend style={{ fontWeight: 600, fontSize: "0.9em" }}>Visible sections from latest resume</legend>
+              {PROFILE_SECTIONS.map((sec) => (
+                <label className="inline-check" key={sec}>
+                  <input
+                    type="checkbox"
+                    name="visibleSections"
+                    value={sec}
+                    defaultChecked={profile ? profile.visibleSections.includes(sec) : true}
+                  />
+                  {sec}
+                </label>
+              ))}
+            </fieldset>
+            <label className="inline-check">
+              <input type="checkbox" name="showEmail" defaultChecked={profile?.showEmail ?? false} />
+              Show my email address on public profile
+            </label>
+            <label className="inline-check">
+              <input type="checkbox" name="showPhone" defaultChecked={profile?.showPhone ?? false} />
+              Show phone number on public profile
+            </label>
+            <label className="inline-check">
+              <input type="checkbox" name="allowIndexing" defaultChecked={profile?.allowIndexing ?? false} />
+              Allow search engines to index this page (noindex when unchecked)
+            </label>
+          </TaskForm>
+          {profile?.enabled && (
+            <p>
+              Live URL: <a href={`/p/${encodeURIComponent(profile.slug)}`}>/p/{profile.slug}</a>
+            </p>
+          )}
         </section>
 
         <section className="work-card">

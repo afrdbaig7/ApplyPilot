@@ -7,7 +7,7 @@ export const metadata = { title: "Account & Billing — ApplyPilot" };
 
 export default async function AccountSettingsPage() {
   const userId = await requireOwner();
-  const [user, tokens, sub] = await Promise.all([
+  const [user, tokens, sub, profile] = await Promise.all([
     db.user.findUniqueOrThrow({
       where: { id: userId },
       select: { email: true, name: true, timezone: true, emailVerified: true, passwordHash: true },
@@ -18,6 +18,7 @@ export default async function AccountSettingsPage() {
       select: { id: true, name: true, createdAt: true, lastUsedAt: true, expiresAt: true },
     }),
     getUserSubscription(userId),
+    db.profile.findUnique({ where: { userId } }),
   ]);
 
   return (
@@ -48,6 +49,20 @@ export default async function AccountSettingsPage() {
         }))}
         billingConfigured={billingProvider() !== "none"}
         gstSummary={calculateGstBreakdown()}
+        profile={
+          profile
+            ? {
+                slug: profile.slug,
+                enabled: profile.enabled,
+                headline: profile.headline,
+                bio: profile.bio,
+                visibleSections: profile.visibleSections,
+                showEmail: profile.showEmail,
+                showPhone: profile.showPhone,
+                allowIndexing: profile.allowIndexing,
+              }
+            : null
+        }
       />
     </main>
   );
