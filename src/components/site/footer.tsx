@@ -13,6 +13,7 @@ const COLS: { title: string; links: { label: string; href: string }[] }[] = [
       { label: "How it works", href: "#how" },
       { label: "Features", href: "#features" },
       { label: "ATS readiness check", href: "#ats" },
+      { label: "Browse jobs", href: "/jobs" },
       { label: "Pricing", href: "#pricing" },
       { label: "Chrome extension", href: "/applypilot-form-filler.zip" },
     ],

@@ -6,7 +6,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https://*.googleusercontent.com https://www.gstatic.com",
-  "connect-src 'self' https://accounts.google.com https://api.lever.co https://boards-api.greenhouse.io https://api.ashbyhq.com https://apply.workable.com https://api.smartrecruiters.com https://challenges.cloudflare.com",
+  "connect-src 'self' https://accounts.google.com https://challenges.cloudflare.com",
   "frame-src 'self' https://accounts.google.com https://challenges.cloudflare.com",
   "object-src 'none'",
   "base-uri 'self'",

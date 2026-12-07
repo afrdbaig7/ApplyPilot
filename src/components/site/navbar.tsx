@@ -24,6 +24,7 @@ const LINKS = [
   { href: "#how", label: "How it works" },
   { href: "#features", label: "Features" },
   { href: "#ats", label: "ATS check" },
+  { href: "/jobs", label: "Jobs" },
   { href: "#pricing", label: "Pricing" },
   { href: "#faq", label: "FAQ" },
 ];
@@ -32,6 +33,7 @@ const SEARCH_ITEMS = [
   { href: "#how", label: "How it works", icon: ListTodo, group: "Product" },
   { href: "#features", label: "Core features", icon: BadgeCheck, group: "Product" },
   { href: "#ats", label: "ATS readiness checker", icon: Gauge, group: "Product" },
+  { href: "/jobs", label: "Browse public jobs", icon: Search, group: "Product" },
   { href: "#pricing", label: "Pricing", icon: BadgeCheck, group: "Company" },
   { href: "#faq", label: "FAQ", icon: BadgeCheck, group: "Company" },
 ];

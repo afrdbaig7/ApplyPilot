@@ -54,6 +54,7 @@ export default async function Workspace({
           <Logo />
         </a>
         <div className="actions">
+          <a href="/jobs">Browse jobs</a>
           <a href="/workspace/account">Account &amp; Billing</a>
           <a href="/contact">Support</a>
           <Logout />
