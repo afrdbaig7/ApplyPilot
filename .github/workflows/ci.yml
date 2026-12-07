@@ -40,9 +40,9 @@ jobs:
       - run: bun x playwright install chromium
       - name: Run Playwright E2E
         run: |
-          bun run start &
+          bun run dev &
           SERVER_PID=$!
-          for i in $(seq 1 30); do
+          for i in $(seq 1 60); do
             if curl -sSf http://localhost:3000/ > /dev/null; then break; fi
             sleep 1
           done

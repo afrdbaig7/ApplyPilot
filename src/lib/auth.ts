@@ -12,7 +12,10 @@ import {
   passwordInput,
   resetAttempts,
 } from "./accounts";
-import { emailConfigured } from "./email";
+
+export function isEmailVerificationRequired(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.NODE_ENV === "production" || env.REQUIRE_EMAIL_VERIFICATION === "true";
+}
 
 export const googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
@@ -29,7 +32,7 @@ export const authOptions: NextAuthOptions = {
 
         const ip = extractClientIp((name) => {
           const headers = req?.headers as Record<string, string | string[] | undefined> | undefined;
-          const val = headers?.[name];
+          const val = headers?.[name] ?? headers?.[name.toLowerCase()];
           return Array.isArray(val) ? val[0] : val;
         });
         const throttleKey = `login:${ip}:${email.data}`;
@@ -38,10 +41,7 @@ export const authOptions: NextAuthOptions = {
         const user = await db.user.findUnique({ where: { email: email.data } });
         if (!user || !(await matchesPassword(password.data, user.passwordHash))) return null;
 
-        const requireVerified =
-          process.env.REQUIRE_EMAIL_VERIFICATION === "true" ||
-          (process.env.NODE_ENV === "production" && emailConfigured());
-        if (requireVerified && !user.emailVerified) return null;
+        if (isEmailVerificationRequired() && !user.emailVerified) return null;
 
         await resetAttempts(throttleKey);
         return {

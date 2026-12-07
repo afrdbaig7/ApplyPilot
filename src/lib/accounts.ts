@@ -24,10 +24,40 @@ export function hashToken(raw: string) {
   return createHash("sha256").update(raw).digest("hex");
 }
 
-export function extractClientIp(headerLookup: (name: string) => string | null | undefined) {
-  const forwarded = headerLookup("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim().slice(0, 64);
-  return (headerLookup("x-real-ip") || "local").trim().slice(0, 64);
+export function extractClientIp(
+  headerLookup: (name: string) => string | null | undefined,
+  trustedHeader = process.env.TRUSTED_PROXY_HEADER,
+) {
+  const pickLast = (raw: string | null | undefined) => {
+    if (!raw) return null;
+    const candidate = raw
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .pop();
+    return candidate ? candidate.slice(0, 64) : null;
+  };
+
+  const getHeader = (name: string) => headerLookup(name) ?? headerLookup(name.toLowerCase());
+
+  const customHeader = trustedHeader?.trim();
+  if (customHeader) {
+    const trusted = pickLast(getHeader(customHeader));
+    if (trusted) return trusted;
+  }
+
+  for (const platformHeader of ["x-vercel-forwarded-for", "cf-connecting-ip", "fly-client-ip"]) {
+    const val = pickLast(getHeader(platformHeader));
+    if (val) return val;
+  }
+
+  const realIp = getHeader("x-real-ip")?.trim();
+  if (realIp) return realIp.slice(0, 64);
+
+  const forwarded = pickLast(getHeader("x-forwarded-for"));
+  if (forwarded) return forwarded;
+
+  return "local";
 }
 
 // One atomic counter per key across every application instance; expired rows are swept by /api/cron/maintenance.
@@ -59,7 +89,9 @@ export async function resetAttempts(identity: string) {
 
 export async function verifyTurnstile(token: string | null | undefined, ip: string) {
   const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) return true;
+  if (!secret) {
+    return process.env.NODE_ENV !== "production";
+  }
   if (!token) return false;
   try {
     const body = new URLSearchParams({ secret, response: token, remoteip: ip });
