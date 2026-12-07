@@ -2,16 +2,9 @@
 
 import * as React from "react";
 import {
-  ArrowRight,
   BadgeCheck,
-
-  FileSearch,
-  Flame,
-  FlaskConical,
   Gauge,
-  IndianRupee,
   Menu,
-  ScanSearch,
   Search,
   ListTodo,
   X,
@@ -30,10 +23,7 @@ import { Logo } from "./logo";
 const LINKS = [
   { href: "#how", label: "How it works" },
   { href: "#features", label: "Features" },
-  { href: "#ats", label: "ATS checker" },
-  { href: "#tailor", label: "Tailoring" },
-  { href: "#extras", label: "Extra tools" },
-  { href: "#apply", label: "Apply" },
+  { href: "#ats", label: "ATS check" },
   { href: "#pricing", label: "Pricing" },
   { href: "#faq", label: "FAQ" },
 ];
@@ -41,13 +31,7 @@ const LINKS = [
 const SEARCH_ITEMS = [
   { href: "#how", label: "How it works", icon: ListTodo, group: "Product" },
   { href: "#features", label: "Core features", icon: BadgeCheck, group: "Product" },
-  { href: "#ats", label: "ATS score checker", icon: Gauge, group: "Product" },
-  { href: "#tailor", label: "Resume tailoring demo", icon: FileSearch, group: "Product" },
-  { href: "#apply", label: "Apply in three minutes", icon: ArrowRight, group: "Product" },
-  { href: "#ghost", label: "Ghost Job Detector", icon: ScanSearch, group: "Extra tools" },
-  { href: "#salary", label: "Salary Radar", icon: IndianRupee, group: "Extra tools" },
-  { href: "#ablab", label: "A/B Resume Lab", icon: FlaskConical, group: "Extra tools" },
-  { href: "#streaks", label: "Daily Streaks", icon: Flame, group: "Extra tools" },
+  { href: "#ats", label: "ATS readiness checker", icon: Gauge, group: "Product" },
   { href: "#pricing", label: "Pricing", icon: BadgeCheck, group: "Company" },
   { href: "#faq", label: "FAQ", icon: BadgeCheck, group: "Company" },
 ];
@@ -174,7 +158,7 @@ export function Navbar({ signedIn }: { signedIn: boolean }) {
           <CommandInput placeholder="Type a tool or section…" />
           <CommandList className="thin-scroll">
             <CommandEmpty>Nothing matches that.</CommandEmpty>
-            {["Product", "Extra tools", "Company"].map((g) => (
+            {["Product", "Company"].map((g) => (
               <CommandGroup key={g} heading={g}>
                 {SEARCH_ITEMS.filter((i) => i.group === g).map((i) => (
                   <CommandItem

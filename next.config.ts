@@ -2,12 +2,12 @@ import type { NextConfig } from "next";
 
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://apis.google.com https://challenges.cloudflare.com",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https://*.googleusercontent.com https://www.gstatic.com",
-  "connect-src 'self' https://accounts.google.com https://www.googleapis.com https://api.lever.co https://boards-api.greenhouse.io https://api.ashbyhq.com https://apply.workable.com https://api.smartrecruiters.com https://challenges.cloudflare.com",
-  "frame-src 'self' https://accounts.google.com https://docs.google.com https://drive.google.com https://challenges.cloudflare.com",
+  "connect-src 'self' https://accounts.google.com https://api.lever.co https://boards-api.greenhouse.io https://api.ashbyhq.com https://apply.workable.com https://api.smartrecruiters.com https://challenges.cloudflare.com",
+  "frame-src 'self' https://accounts.google.com https://challenges.cloudflare.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self' https://accounts.google.com",

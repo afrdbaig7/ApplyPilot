@@ -181,7 +181,7 @@ export function TrackerBoard({
             </p>
             <p>
               <a href={"/workspace/application/" + j.id}>Open application workspace</a> ·{" "}
-              <a href={"/workspace/tools?job=" + j.id}>Review posting</a>
+              <a href={"/workspace/tools?job=" + j.id}>Check readiness</a>
             </p>
             <TaskForm action={updateJob} submit="Update application">
               <input type="hidden" name="id" value={j.id} />

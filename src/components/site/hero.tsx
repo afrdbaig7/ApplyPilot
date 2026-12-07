@@ -9,15 +9,11 @@ import {
   CheckCircle2,
   ClipboardList,
   FileUp,
-  FlaskConical,
-  Flame,
   Gauge,
-  IndianRupee,
   Loader2,
   MapPin,
   MousePointerClick,
   Send,
-  ShieldAlert,
   Target,
   ListTodo,
 } from "lucide-react";
@@ -139,14 +135,7 @@ const PHASES = [
   "Ready to send",
 ];
 
-const PHASE_SECONDS = ["0.8", "1.6", "3.1", "3.7", "3.7"];
-
-const EXTRA_TOOLS = [
-  { href: "#ghost", icon: ShieldAlert, label: "Ghost Job Detector" },
-  { href: "#salary", icon: IndianRupee, label: "Salary Radar" },
-  { href: "#ablab", icon: FlaskConical, label: "A/B Resume Lab" },
-  { href: "#streaks", icon: Flame, label: "Daily Streaks" },
-];
+const PHASE_SECONDS = ["Sample", "Sample", "Sample", "Sample", "Sample"];
 
 /* ------------------------------------------------------------------- ui  */
 
@@ -210,9 +199,9 @@ export function Hero() {
               transition={{ duration: 0.6, delay: 0.08 }}
               className="text-[2.6rem] font-semibold leading-[1.06] tracking-tight text-foreground sm:text-6xl lg:text-[4.1rem]"
             >
-              Find your best fit. Tailor your resume.{" "}
+              Check your ATS readiness.{" "}
               <span className="serif-accent">
-                Fill any application, in seconds.
+                Track every application cleanly.
               </span>
             </motion.h1>
 
@@ -222,7 +211,8 @@ export function Hero() {
               transition={{ duration: 0.6, delay: 0.16 }}
               className="max-w-xl text-[17px] leading-relaxed text-muted-foreground"
             >
-              Save any job posting, organize tailored resume versions, and fill application forms on the current page after your review.
+              Keep structured resume versions, track every stage in List or Kanban view, and fill form fields on the
+              active step after your review.
             </motion.p>
 
             <motion.div
@@ -236,8 +226,8 @@ export function Hero() {
                 className="h-11 gap-2 rounded-lg bg-ink px-5 text-[15px] font-medium text-white hover:bg-ink/85"
                 asChild
               >
-                <a href="#apply">
-                  Start applying free
+                <a href="/signup?next=workspace">
+                  Start free workspace
                   <ArrowRight className="size-4" />
                 </a>
               </Button>
@@ -260,35 +250,11 @@ export function Hero() {
               transition={{ duration: 0.6, delay: 0.3 }}
               className="font-mono text-[11.5px] text-muted-foreground"
             >
-              Free to start · No card needed · Deleted on request, always
+              Free to start · No card needed · Export or delete anytime
             </motion.p>
-
-            {/* unique extras chips */}
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.38 }}
-              className="flex flex-col gap-2.5 pt-1"
-            >
-              <MonoLabel className="uppercase tracking-[0.12em]">
-                Only on ApplyPilot — four job search tools
-              </MonoLabel>
-              <div className="flex flex-wrap gap-2">
-                {EXTRA_TOOLS.map((t) => (
-                  <a
-                    key={t.href}
-                    href={t.href}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium text-foreground/80 transition-all hover:-translate-y-0.5 hover:border-teal/50 hover:text-teal"
-                  >
-                    <t.icon className="size-3.5 text-teal" />
-                    {t.label}
-                  </a>
-                ))}
-              </div>
-            </motion.div>
           </div>
 
-          {/* ------------------------------------------------ right demo */}
+          {/* ------------------------------------------------ right sample preview */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -298,11 +264,11 @@ export function Hero() {
             {/* floating chips */}
             <div className="absolute -left-3 -top-4 z-20 hidden items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium shadow-[0_2px_10px_rgba(14,21,23,0.08)] md:inline-flex">
               <BadgeCheck className="size-3.5 text-teal" />
-              ATS {company.atsAfter}/100 after tailoring
+              Sample preview · Readiness {company.atsAfter}/100
             </div>
             <div className="absolute -bottom-4 -right-2 z-20 hidden items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium shadow-[0_2px_10px_rgba(14,21,23,0.08)] md:inline-flex">
               <MousePointerClick className="size-3.5 text-amber-600" />
-              Preview: {company.fields.length} fields filled
+              Sample form fill · {company.fields.length} fields
             </div>
 
             <div className="relative rounded-xl border border-border bg-white p-4 shadow-[0_4px_24px_rgba(14,21,23,0.07)] sm:p-5">
@@ -538,10 +504,8 @@ function PhaseTailor({ company }: { company: Company }) {
         </p>
       </div>
       <div className="mt-auto flex items-center justify-between text-[11px] text-muted-foreground">
-        <span>Your design, photo and fonts kept · only the words change</span>
-        <span className="font-semibold text-teal">
-          {company.atsBefore} → {company.atsAfter}
-        </span>
+        <span>Sample edit preview · upload your own resume below</span>
+        <span className="font-semibold text-teal">Sample: {company.atsAfter}/100</span>
       </div>
     </>
   );
@@ -588,8 +552,7 @@ function PhaseFill({
         })}
       </div>
       <p className="mt-auto text-[11px] leading-relaxed text-muted-foreground">
-        Next presses, uploads, weird custom questions — it keeps going page
-        after page.
+        Sample preview: fills empty fields on the active page for your review.
       </p>
     </>
   );
@@ -608,12 +571,10 @@ function PhaseSent({ company }: { company: Company }) {
       </motion.div>
       <div className="text-sm font-semibold">Ready to send to {company.brand}</div>
       <p className="max-w-[240px] text-[11px] leading-relaxed text-muted-foreground">
-        The tailored resume is attached, every answer saved for next time. One
-        click from you, and it is gone.
+        Sample preview: tailored resume attached and application saved in your tracker.
       </p>
-      <span className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-amber-100 px-3 py-1 font-mono text-[11px] font-medium text-amber-800">
-        <Flame className="size-3.5" />
-        Streak +1 · 14 applications this week
+      <span className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1 font-mono text-[11px] font-medium text-teal">
+        Sample · Tracked in workspace
       </span>
     </div>
   );

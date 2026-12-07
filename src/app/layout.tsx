@@ -29,13 +29,11 @@ export const metadata: Metadata = {
   description:
     "Build resumes, tailor applications, and track progress in your private workspace.",
   keywords: [
-    "auto apply",
-    "Resume tailoring",
-    "ATS score checker",
-    "job application tools",
     "resume builder",
-    "ghost job detector",
-    "salary radar",
+    "ATS readiness checker",
+    "application tracker",
+    "job application workspace",
+    "Chrome form filler",
   ],
 };
 

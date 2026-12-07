@@ -12,9 +12,17 @@ function applyBulletFix(text: string, lineIndex: number, fixedLine: string) {
     .join("\n");
 }
 
-export function AtsChecker({ initialText }: { initialText?: string }) {
+export function AtsChecker({
+  initialText,
+  initialJd = "",
+  showSignupCta = false,
+}: {
+  initialText?: string;
+  initialJd?: string;
+  showSignupCta?: boolean;
+}) {
   const [text, setText] = React.useState(initialText ?? "");
-  const [targetJd, setTargetJd] = React.useState("");
+  const [targetJd, setTargetJd] = React.useState(initialJd);
   const [name, setName] = React.useState("");
   const [message, setMessage] = React.useState("");
   const [loading, setLoading] = React.useState(false);
@@ -49,8 +57,8 @@ export function AtsChecker({ initialText }: { initialText?: string }) {
       <div className="mx-auto max-w-4xl px-5">
         <h2 className="text-4xl font-semibold tracking-tight">ATS parseability &amp; readiness check</h2>
         <p className="my-4 text-muted-foreground">
-          Checks selectable text, contact details, standard section headings, date formats, and bullet clarity—plus
-          optional keyword coverage against a job description.
+          Upload a resume to check selectable text, contact details, standard section headings, date formats, and
+          bullet clarity—free, with no account required.
         </p>
         <div className="work-card">
           <label>
@@ -124,6 +132,16 @@ export function AtsChecker({ initialText }: { initialText?: string }) {
                 <p>
                   <strong>Missing keywords:</strong> {report.missingKeywords.join(", ") || "None"}
                 </p>
+              </div>
+            )}
+            {showSignupCta && (
+              <div className="entry">
+                <p>
+                  <strong>Ready to save versions and track applications?</strong>
+                </p>
+                <a className="btn inline-block" href="/signup?next=workspace">
+                  Create free account
+                </a>
               </div>
             )}
           </div>

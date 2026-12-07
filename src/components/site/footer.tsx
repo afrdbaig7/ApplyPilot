@@ -12,26 +12,15 @@ const COLS: { title: string; links: { label: string; href: string }[] }[] = [
     links: [
       { label: "How it works", href: "#how" },
       { label: "Features", href: "#features" },
-      { label: "Application autofill", href: "#top" },
-      { label: "Resume tailoring", href: "#tailor" },
-      { label: "ATS checker", href: "#ats" },
-      { label: "Apply in 3 minutes", href: "#apply" },
-    ],
-  },
-  {
-    title: "Extra tools",
-    links: [
-      { label: "Ghost Job Detector", href: "#ghost" },
-      { label: "Salary Radar", href: "#salary" },
-      { label: "A/B Resume Lab", href: "#ablab" },
-      { label: "Daily Streaks", href: "#streaks" },
+      { label: "ATS readiness check", href: "#ats" },
+      { label: "Pricing", href: "#pricing" },
+      { label: "Chrome extension", href: "/applypilot-form-filler.zip" },
     ],
   },
   {
     title: "Company",
     links: [
       { label: "FAQ", href: "#faq" },
-      { label: "Careers", href: "#apply" },
       { label: "Contact", href: "/contact" },
       { label: "Privacy policy", href: "/privacy" },
       { label: "Terms of service", href: "/terms" },
@@ -56,15 +45,14 @@ export function Footer() {
             Ready when you are
           </p>
           <h2 className="mt-4 text-3xl font-semibold leading-[1.12] tracking-tight sm:text-5xl">
-            For once,{" "}
+            Keep every version{" "}
             <span className="serif-accent text-white">
-              let the applications chase you.
+              and every stage organized.
             </span>
           </h2>
           <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-panel-muted">
-            Pip is ready when you are — reading jobs, tailoring resumes,
-            filling forms and watching for ghosts while you get on with your
-            life.
+            Check ATS readiness for free, save structured resume versions, track
+            every application, and fill contact fields on the active page.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button
@@ -93,8 +81,8 @@ export function Footer() {
               className="h-11 gap-2 rounded-lg border-white/20 bg-transparent px-5 text-[15px] font-medium text-panel-foreground hover:bg-white/10 hover:text-white"
               asChild
             >
-              <a href="#extras">
-                Try the extra tools
+              <a href="#ats">
+                Check ATS readiness
                 <ArrowRight className="size-4" />
               </a>
             </Button>
@@ -107,7 +95,7 @@ export function Footer() {
 
       {/* footer */}
       <div className="border-t border-border bg-white">
-        <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-8">
+        <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
           <div>
             <Logo />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">

@@ -9,29 +9,33 @@ const PLANS = [
     name: "Free",
     price: "₹0",
     cadence: "forever",
-    tagline: "Everything you need to organize and track applications.",
+    tagline: "Core resume studio, ATS checks, and application tracking.",
     cta: "Start free",
+    href: "/signup?next=workspace",
     highlight: false,
     features: [
-      "ATS parseability & readiness checks",
-      "Resume studio & Word design editor",
-      "3 tailored resume versions per week",
-      "Application tracker & calendar reminders",
-      "Chrome autofill extension",
+      "ATS readiness & parseability checker",
+      "Structured resume studio (Classic & Modern PDF/DOCX)",
+      "3 tailored resume saves per week",
+      "List & Kanban application tracker + CSV import",
+      "Chrome form-filler extension",
+      "Full JSON data export & account deletion",
     ],
   },
   {
     name: "Pro",
     price: "₹499",
     cadence: "per month (incl. 18% GST)",
-    tagline: "Unlimited tailored versions and higher daily drafting quotas.",
-    cta: "Go Pro",
+    tagline: "Unlimited tailoring versions and higher daily model draft quotas.",
+    cta: "Create account & upgrade",
+    href: "/workspace/account",
     highlight: true,
     features: [
       "Unlimited tailored resume versions",
-      "Higher daily model-assisted draft quota",
-      "Resume version stage comparison",
-      "Priority email support within 12 hours",
+      "Higher daily model-assisted generation quota (200/day)",
+      "Monthly subscription with GST invoice details",
+      "Cancel anytime before the next billing period",
+      "Support responses within 12 hours",
     ],
   },
 ];
@@ -43,12 +47,12 @@ export function Pricing() {
         <Reveal className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
           <Eyebrow>Pricing</Eyebrow>
           <h2 className="text-3xl font-semibold leading-[1.12] tracking-tight text-foreground sm:text-4xl lg:text-[2.8rem]">
-            Free to start. One plan when{" "}
-            <span className="serif-accent">you’re hunting seriously.</span>
+            Free to start.{" "}
+            <span className="serif-accent">Simple Pro plan when you need scale.</span>
           </h2>
           <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            No card for the free tier, ever. The ATS checker stays free no
-            matter what — we’d rather you get hired than upsold.
+            The ATS readiness checker requires no account. Upgrade to Pro only if you exceed weekly free tailoring
+            or daily model quotas.
           </p>
         </Reveal>
 
@@ -65,7 +69,7 @@ export function Pricing() {
               >
                 {p.highlight ? (
                   <span className="absolute -top-2.5 left-6 rounded-full bg-teal px-3 py-1 text-[11px] font-semibold text-white">
-                    Most popular
+                    Pro subscription
                   </span>
                 ) : null}
                 <p
@@ -77,13 +81,10 @@ export function Pricing() {
                   {p.name}
                 </p>
                 <div className="mt-3 flex items-baseline gap-1.5">
-                  <span className="text-4xl font-semibold tracking-tight">
-                    {p.price}
-                  </span>
+                  <span className="text-4xl font-semibold tracking-tight">{p.price}</span>
                   <span
                     className={
-                      "text-xs font-medium " +
-                      (p.highlight ? "text-panel-muted" : "text-muted-foreground")
+                      "text-xs font-medium " + (p.highlight ? "text-panel-muted" : "text-muted-foreground")
                     }
                   >
                     {p.cadence}
@@ -106,22 +107,9 @@ export function Pricing() {
                           (p.highlight ? "bg-teal/25" : "bg-accent")
                         }
                       >
-                        <Check
-                          className={
-                            "size-3 " +
-                            (p.highlight ? "text-teal" : "text-teal")
-                          }
-                        />
+                        <Check className="size-3 text-teal" />
                       </span>
-                      <span
-                        className={
-                          p.highlight
-                            ? "text-panel-foreground/90"
-                            : "text-foreground/85"
-                        }
-                      >
-                        {f}
-                      </span>
+                      <span className={p.highlight ? "text-panel-foreground/90" : "text-foreground/85"}>{f}</span>
                     </li>
                   ))}
                 </ul>
@@ -132,10 +120,9 @@ export function Pricing() {
                       ? "bg-teal text-white hover:bg-teal-strong"
                       : "bg-ink text-white hover:bg-ink/85")
                   }
-                  variant={p.highlight ? "default" : "default"}
                   asChild
                 >
-                  <a href="#apply">{p.cta}</a>
+                  <a href={p.href}>{p.cta}</a>
                 </Button>
               </div>
             </Reveal>
@@ -144,8 +131,7 @@ export function Pricing() {
 
         <Reveal delay={0.2}>
           <p className="mt-8 text-center font-mono text-xs leading-relaxed text-muted-foreground">
-            Students and anyone between jobs: write to us from the app — Pro is
-            free for a month, no questions. Prices in INR; GST as applicable.
+            Prices in INR; inclusive of 18% GST. Cancel anytime from Account &amp; Billing.
           </p>
         </Reveal>
       </div>

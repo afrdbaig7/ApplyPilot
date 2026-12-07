@@ -9,10 +9,22 @@ import {
 import { Eyebrow, Reveal } from "./section-heading";
 
 const FAQS = [
-  {q:"How do I get started?",a:"Create an account or log in, then import a PDF, Word or text resume into your workspace."},
-  {q:"How does tailoring work?",a:"Save a job posting, compare its requirements with your experience and review edits before saving a new resume version."},
-  {q:"Where are my applications saved?",a:"Your private workspace stores your applications, resume versions, cover letters and follow-up dates."},
-  {q:"How do I apply to an opening?",a:"Open the employer link from your tracker and review the application before submitting it on the employer site."},
+  {
+    q: "How do I get started?",
+    a: "Run the free ATS readiness check right on this page without an account, or sign up to save structured resume versions and track applications in your workspace.",
+  },
+  {
+    q: "How does resume editing and export work?",
+    a: "Import a selectable-text PDF, Word (.docx), or TXT resume into Resume studio, organize sections in structured outline or plain text, and export clean Classic or Modern PDF and Word files named after you and the role.",
+  },
+  {
+    q: "What does the Chrome extension do?",
+    a: "It connects to your ApplyPilot account (via browser session or an API token) to fill empty contact fields, ATS presets, custom answers, and your saved resume on the current page—stopping for your review before you submit.",
+  },
+  {
+    q: "Can I export or delete my data?",
+    a: "Yes. You can rename or delete individual resumes and applications, download a complete JSON export of your account, or permanently delete your account anytime from Account settings.",
+  },
 ];
 
 export function Faq() {

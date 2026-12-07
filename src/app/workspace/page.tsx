@@ -1,4 +1,3 @@
-import { DesignEditor } from "@/components/design-editor";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { streak } from "@/lib/job-tools";
@@ -18,7 +17,7 @@ export default async function Workspace({
   const pageNum = Math.max(1, Number((await searchParams).page || "1") || 1);
   const pageSize = 25;
 
-  const [user, resumes, totalJobs, jobs, days, draft, latestWithWord] = await Promise.all([
+  const [user, resumes, totalJobs, jobs, days, draft] = await Promise.all([
     db.user.findUnique({ where: { id: userId }, select: { timezone: true, emailVerified: true, plan: true } }),
     db.resume.findMany({
       where: { userId },
@@ -36,20 +35,7 @@ export default async function Workspace({
     }),
     db.activity.findMany({ where: { userId }, select: { day: true } }),
     db.resumeDraft.findUnique({ where: { userId } }),
-    db.resume.findFirst({
-      where: { userId, originalDocx: { not: null } },
-      orderBy: { createdAt: "desc" },
-      select: { originalName: true, originalDocx: true },
-    }),
   ]);
-
-  const savedDesign =
-    latestWithWord?.originalDocx && latestWithWord.originalName
-      ? {
-          name: latestWithWord.originalName,
-          bytesBase64: Buffer.from(latestWithWord.originalDocx).toString("base64"),
-        }
-      : null;
 
   const onboardingSteps = [
     { label: "Upload or save your first resume", done: resumes.length > 0, href: "#resumes" },
@@ -95,7 +81,6 @@ export default async function Workspace({
         <a href="#tracker">Applications</a>
         <a href="#compare">Compare versions</a>
         <a href="/workspace/tools#ats">ATS readiness</a>
-        <a href="/workspace/tools#ghost">Posting review</a>
         <a href="/workspace/account">Account</a>
       </nav>
 
@@ -118,13 +103,6 @@ export default async function Workspace({
             draft={draft}
             versions={resumes}
             postings={jobs.map((j) => ({ id: j.id, title: j.title, description: j.description }))}
-          />
-          <DesignEditor
-            versions={resumes}
-            savedDesign={savedDesign}
-            clientId={process.env.GOOGLE_CLIENT_ID ?? ""}
-            apiKey={process.env.GOOGLE_PICKER_API_KEY ?? ""}
-            project={process.env.GOOGLE_PROJECT_NUMBER ?? ""}
           />
           <section id="compare" className="work-card">
             <h2>Resume comparison</h2>

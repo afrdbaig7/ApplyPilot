@@ -6,24 +6,24 @@ import { ArrowUp, MessageCircleQuestion, X } from "lucide-react";
 
 const QUICK_LINKS = [
   {
-    href: "/enter/ats",
-    label: "How does the ATS score work?",
-    note: "Paste bullets, get a live score and one-click fixes.",
+    href: "#ats",
+    label: "How does the ATS readiness check work?",
+    note: "Upload your resume to check extractable text, sections, dates, and bullets.",
   },
   {
-    href: "/enter/tailor",
-    label: "Will my resume design survive tailoring?",
-    note: "Yes — photo, fonts and layout stay; only words change.",
+    href: "/workspace",
+    label: "Where are my resumes and applications saved?",
+    note: "In your private workspace, with full JSON export and deletion anytime.",
   },
   {
-    href: "/enter/apply",
-    label: "How long does an application take?",
-    note: "About three minutes, four short steps.",
+    href: "/applypilot-form-filler.zip",
+    label: "How do I use the Chrome extension?",
+    note: "Download and load unpacked to fill contact fields and saved answers on the current page.",
   },
   {
-    href: "/enter/ghost",
-    label: "What is a ghost job?",
-    note: "A fake or dead posting — the detector flags them.",
+    href: "/contact",
+    label: "Need help or want to report an issue?",
+    note: "Send a support message anytime.",
   },
 ];
 
