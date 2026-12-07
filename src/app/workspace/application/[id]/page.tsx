@@ -4,9 +4,15 @@ import { notFound } from "next/navigation";
 import { activeModelLabel, isModelConfigured } from "@/lib/model-client";
 import { ApplicationKit } from "@/components/application-kit";
 
-export default async function Application({ params }: { params: Promise<{ id: string }> }) {
+export default async function Application({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string; followup?: string }>;
+}) {
   const userId = await requireOwner();
-  const id = (await params).id;
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   const [user, job, resumes, achievements] = await Promise.all([
     db.user.findUnique({ where: { id: userId }, select: { modelConsentAt: true } }),
     db.application.findFirst({ where: { userId, id }, include: { history: { orderBy: { at: "asc" } } } }),
@@ -31,6 +37,7 @@ export default async function Application({ params }: { params: Promise<{ id: st
         model={isModelConfigured()}
         modelProviderLabel={activeModelLabel()}
         initialConsentAt={user?.modelConsentAt?.toISOString() ?? null}
+        initialOutreachMode={query.followup === "1" ? "follow_up" : query.tab === "outreach" ? "recruiter_note" : undefined}
       />
     </main>
   );

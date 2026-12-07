@@ -29,7 +29,7 @@ export async function POST(request: Request) {
   let remindersSent = 0;
   for (const app of dueReminders) {
     try {
-      await sendFollowUpReminderEmail(app.user.email, app.company, app.title, todayUtc);
+      await sendFollowUpReminderEmail(app.user.email, app.company, app.title, todayUtc, app.id);
       remindersSent++;
     } catch {
       // Continue sending remaining reminders.

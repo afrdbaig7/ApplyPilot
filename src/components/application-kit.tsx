@@ -5,6 +5,7 @@ import { detectedSkills } from "@/lib/skill-fit";
 import { requirements, writingSuggestions } from "@/lib/application-kit";
 import { checkPosting, addAchievement, modelDraft, saveKit } from "@/app/workspace/kit-actions";
 import { suggestTailoring } from "@/app/workspace/tailor-actions";
+import { buildGroundedOutreachDraft, type OutreachKind } from "@/lib/outreach";
 import type { EvidenceCoverageReport } from "@/lib/tailor-evidence";
 import type { GuardedTailorEdit } from "@/lib/tailor-guard";
 import { editJobDetails, saveResume } from "@/app/workspace/actions";
@@ -17,6 +18,7 @@ type Props = {
   model: boolean;
   modelProviderLabel?: string;
   initialConsentAt?: string | null;
+  initialOutreachMode?: OutreachKind;
 };
 
 export function ApplicationKit({
@@ -26,6 +28,7 @@ export function ApplicationKit({
   model,
   modelProviderLabel = "Configured model provider",
   initialConsentAt = null,
+  initialOutreachMode,
 }: Props) {
   const [id, select] = useState(job.resumeId ?? versions[0]?.id ?? "");
   const resume = versions.find((v) => v.id === id);
@@ -44,12 +47,30 @@ export function ApplicationKit({
     edits: GuardedTailorEdit[];
   } | null>(null);
   const [dismissedIds, setDismissedIds] = useState<Set<string>>(() => new Set());
+  const [outreachKind, setOutreachKind] = useState<OutreachKind>(initialOutreachMode ?? "recruiter_note");
+  const [recipientName, setRecipientName] = useState(job.contactName ?? "");
+  const [recipientRole, setRecipientRole] = useState("");
+  const [outreachDraft, setOutreachDraft] = useState(() =>
+    initialOutreachMode
+      ? buildGroundedOutreachDraft({
+          kind: initialOutreachMode,
+          recipientName: job.contactName ?? "",
+          company: job.company,
+          title: job.title,
+          resumeBody: resume?.body ?? "",
+          jobDescription: job.description,
+          achievements,
+          followUpDate: job.followUp,
+        })
+      : "",
+  );
+  const [copiedOutreach, setCopiedOutreach] = useState(false);
 
   const evidence = requirements(job.description, body);
   const suggestions = writingSuggestions(body);
   const lines = body.split("\n");
 
-  async function generate(task: "letter" | "rewrite", material: string, set: (s: string) => void) {
+  async function generate(task: "letter" | "rewrite" | "outreach", material: string, set: (s: string) => void) {
     if (!consentGiven) {
       setNotice("Please check the consent box before sending your text to the external model provider.");
       return;
@@ -370,6 +391,123 @@ export function ApplicationKit({
               <a href={job.id + "/export"}>Download Word</a>
             </p>
           )}
+        </section>
+
+        <section id="outreach" className="work-card">
+          <h2>Outreach &amp; follow-up drafts</h2>
+          <p>
+            Draft a note using facts from your resume and posting. ApplyPilot never looks up addresses or sends emails on
+            your behalf — review and copy when ready.
+          </p>
+          <label>
+            Message type
+            <select
+              value={outreachKind}
+              onChange={(e) => {
+                setOutreachKind(e.target.value as OutreachKind);
+                setCopiedOutreach(false);
+              }}
+            >
+              <option value="recruiter_note">Recruiter / hiring manager note</option>
+              <option value="referral_request">Referral request</option>
+              <option value="connection_message">Short connection message (max 300 chars)</option>
+              <option value="follow_up">Follow-up reminder draft</option>
+            </select>
+          </label>
+          <label>
+            Recipient name
+            <input
+              value={recipientName}
+              maxLength={120}
+              onChange={(e) => setRecipientName(e.target.value)}
+              placeholder="Asha Sharma"
+            />
+          </label>
+          <label>
+            Recipient role (optional)
+            <input
+              value={recipientRole}
+              maxLength={120}
+              onChange={(e) => setRecipientRole(e.target.value)}
+              placeholder="Technical Recruiter / Senior Engineer"
+            />
+          </label>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "8px 0" }}>
+            <button
+              type="button"
+              onClick={() => {
+                setCopiedOutreach(false);
+                setOutreachDraft(
+                  buildGroundedOutreachDraft({
+                    kind: outreachKind,
+                    recipientName,
+                    recipientRole,
+                    company: job.company,
+                    title: job.title,
+                    resumeBody: body,
+                    jobDescription: job.description,
+                    achievements: facts.length ? facts : achievements,
+                    followUpDate: job.followUp,
+                  }),
+                );
+              }}
+            >
+              Draft outreach from facts
+            </button>
+            {model && (
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy || !consentGiven}
+                onClick={() =>
+                  void generate(
+                    "outreach",
+                    JSON.stringify({
+                      kind: outreachKind,
+                      recipientName,
+                      recipientRole,
+                      company: job.company,
+                      title: job.title,
+                      resume: body,
+                      facts,
+                      achievements,
+                    }),
+                    setOutreachDraft,
+                  )
+                }
+              >
+                Polish outreach with AI
+              </button>
+            )}
+          </div>
+          <label>
+            Editable outreach message
+            <textarea
+              rows={6}
+              maxLength={4000}
+              value={outreachDraft}
+              onChange={(e) => {
+                setOutreachDraft(e.target.value);
+                setCopiedOutreach(false);
+              }}
+            />
+          </label>
+          <small style={{ display: "block", marginBottom: 6 }}>
+            {outreachDraft.length}
+            {outreachKind === "connection_message" ? " / 300 characters" : " characters"}
+            {outreachKind === "connection_message" && outreachDraft.length > 300 ? " (trim before sending)" : ""}
+          </small>
+          <button
+            type="button"
+            className="secondary"
+            disabled={!outreachDraft.trim()}
+            onClick={async () => {
+              await navigator.clipboard?.writeText(outreachDraft).catch(() => {});
+              setCopiedOutreach(true);
+            }}
+          >
+            {copiedOutreach ? "Copied message" : "Copy outreach draft"}
+          </button>
         </section>
       </div>
 

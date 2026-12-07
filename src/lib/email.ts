@@ -59,11 +59,21 @@ export async function sendPasswordResetEmail(to: string, resetUrl: string) {
   });
 }
 
-export async function sendFollowUpReminderEmail(to: string, company: string, title: string, date: string) {
+export async function sendFollowUpReminderEmail(
+  to: string,
+  company: string,
+  title: string,
+  date: string,
+  applicationId?: string,
+) {
+  const origin = (process.env.NEXTAUTH_URL || "https://applypilot.app").replace(/\/$/, "");
+  const outreachLink = applicationId
+    ? `\n\nOpen application & draft a follow-up note: ${origin}/workspace/application/${encodeURIComponent(applicationId)}?tab=outreach&followup=1`
+    : `\n\nOpen your ApplyPilot workspace: ${origin}/workspace`;
   return sendEmail({
     to,
     subject: `Follow-up reminder: ${title} at ${company}`,
-    text: `Your scheduled follow-up date (${date}) has arrived for ${title} at ${company}. Open your ApplyPilot workspace to review your notes and send a follow-up.`,
+    text: `Your scheduled follow-up date (${date}) has arrived for ${title} at ${company}.${outreachLink}`,
   });
 }
 
