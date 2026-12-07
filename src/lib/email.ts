@@ -74,3 +74,21 @@ export async function sendSupportReceiptEmail(to: string, ticketId: string, subj
     text: `Thanks for reaching out about "${subject}". Our team reviews every support message and replies within 12 hours.`,
   });
 }
+
+export async function sendJobDigestEmail(
+  to: string,
+  searchLabel: string,
+  jobs: { title: string; company: string; location: string; url: string }[],
+  unsubscribeUrl: string,
+) {
+  const lines = jobs
+    .slice(0, 10)
+    .map((j, idx) => `${idx + 1}. ${j.title} — ${j.company} (${j.location || "Open location"})\n   Apply: ${j.url}`)
+    .join("\n\n");
+
+  return sendEmail({
+    to,
+    subject: `${jobs.length} matching role${jobs.length === 1 ? "" : "s"} for "${searchLabel}"`,
+    text: `New jobs matching your saved ApplyPilot search (${searchLabel}):\n\n${lines}\n\nManage alerts: ${(process.env.NEXTAUTH_URL || "https://applypilot.app").replace(/\/$/, "")}/jobs\nUnsubscribe: ${unsubscribeUrl}`,
+  });
+}

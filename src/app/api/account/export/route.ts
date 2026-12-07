@@ -32,6 +32,18 @@ export async function GET() {
       },
       achievements: { select: { id: true, statement: true } },
       activity: { select: { day: true } },
+      savedSearches: {
+        select: {
+          id: true,
+          query: true,
+          country: true,
+          remote: true,
+          fresher: true,
+          frequency: true,
+          lastSentAt: true,
+          createdAt: true,
+        },
+      },
     },
   });
 
