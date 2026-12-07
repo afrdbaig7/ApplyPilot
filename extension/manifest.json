@@ -1,17 +1,25 @@
 {
   "manifest_version": 3,
   "name": "ApplyPilot Copilot",
-  "version": "2.1.0",
-  "description": "Autofill job applications, sync tailored ApplyPilot resumes, draft answers, and save postings to your tracker.",
+  "version": "2.2.0",
+  "description": "Autofill supported ATS job applications, sync tailored ApplyPilot resumes, review drafted answers, and save postings to your tracker.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "permissions": ["activeTab", "scripting", "storage"],
-  "host_permissions": ["http://localhost:3000/*", "https://*/*"],
+  "permissions": ["activeTab", "scripting", "storage", "sidePanel"],
+  "host_permissions": [
+    "http://localhost:3000/*",
+    "https://applypilot.app/*"
+  ],
+  "optional_host_permissions": ["https://*/*"],
   "background": {
     "service_worker": "background.js"
+  },
+  "options_page": "options.html",
+  "side_panel": {
+    "default_path": "sidepanel.html"
   },
   "action": {
     "default_popup": "popup.html",
@@ -22,8 +30,19 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://*/*", "http://localhost/*"],
-      "js": ["autofill.js", "content.js"],
+      "matches": [
+        "https://boards.greenhouse.io/*",
+        "https://job-boards.greenhouse.io/*",
+        "https://*.greenhouse.io/*",
+        "https://jobs.lever.co/*",
+        "https://jobs.ashbyhq.com/*",
+        "https://*.myworkdayjobs.com/*",
+        "https://jobs.smartrecruiters.com/*",
+        "https://apply.workable.com/*",
+        "http://localhost:3000/*",
+        "https://applypilot.app/*"
+      ],
+      "js": ["config.js", "autofill.js", "content.js"],
       "all_frames": true,
       "run_at": "document_idle"
     }

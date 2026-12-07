@@ -5,16 +5,23 @@
   const ATS_HOST =
     /(lever\.co|greenhouse\.io|ashbyhq\.com|myworkdayjobs\.com|smartrecruiters\.com|workable\.com|icims\.com|jobvite\.com|bamboohr\.com|indeed\.com|naukri\.com|wellfound\.com)/i;
 
-  function isApplyPilotPage() {
+  async function isApplyPilotPage() {
+    const { appOrigin } = await chrome.storage.local.get("appOrigin");
+    const configured = appOrigin || globalThis.APPLYPILOT_DEFAULT_ORIGIN || "http://localhost:3000";
+    let expectedHost = "localhost";
+    try {
+      expectedHost = new URL(configured).host;
+    } catch {
+      // Keep default.
+    }
     return (
-      location.hostname === "localhost" &&
-      location.port === "3000" &&
-      /^\/($|login|signup|workspace|enter)/.test(location.pathname)
+      (location.host === expectedHost || location.hostname === "applypilot.app") &&
+      /^\/($|login|signup|workspace|enter|jobs)/.test(location.pathname)
     );
   }
 
-  function isLikelyApplicationPage() {
-    if (isApplyPilotPage()) return false;
+  async function isLikelyApplicationPage() {
+    if (await isApplyPilotPage()) return false;
     if (ATS_HOST.test(location.hostname)) return true;
     if (/linkedin\.com/i.test(location.hostname) && /\/jobs\//i.test(location.pathname)) return true;
     const inputs = [...document.querySelectorAll("input,textarea,select")];
@@ -29,7 +36,7 @@
 
   async function init() {
     const { showFloatingWidget } = await chrome.storage.local.get("showFloatingWidget");
-    if (showFloatingWidget === false || !isLikelyApplicationPage()) return;
+    if (showFloatingWidget === false || !(await isLikelyApplicationPage())) return;
 
     const host = document.createElement("div");
     host.id = "applypilot-copilot-root";

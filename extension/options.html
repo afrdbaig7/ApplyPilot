@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ApplyPilot Copilot — Options</title>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; max-width: 620px; margin: 28px auto; padding: 0 18px; color: #152827; background: #fff; }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    h2 { font-size: 15px; margin: 18px 0 8px; }
+    p { margin: 0 0 10px; color: #475856; font-size: 13px; }
+    .card { border: 1px solid #d5e1de; background: #f8fbfa; border-radius: 10px; padding: 14px; margin-bottom: 14px; display: grid; gap: 8px; }
+    label { display: grid; gap: 4px; font-size: 12.5px; font-weight: 600; }
+    input, button { padding: 8px 10px; border: 1px solid #aabcb8; border-radius: 7px; font: inherit; }
+    button { background: #14534c; color: #fff; border-color: #14534c; font-weight: 600; cursor: pointer; }
+    button.sec { background: #fff; color: #152827; border-color: #cbd8d5; }
+    button.danger { background: #fff5f5; color: #991b1b; border-color: #fecaca; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    [role="status"] { font-size: 13px; color: #14534c; font-weight: 600; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <h1>ApplyPilot Copilot Options</h1>
+  <p>Configure your ApplyPilot server origin, account connection, optional custom-site access, or Bring-Your-Own-Key (BYOK) AI provider.</p>
+
+  <section class="card">
+    <h2>ApplyPilot server &amp; connection</h2>
+    <p id="conn-state">Checking connection status...</p>
+    <label>ApplyPilot server origin
+      <input id="app-origin" type="url" placeholder="https://applypilot.app">
+    </label>
+    <label>Personal extension token (optional)
+      <input id="api-token" type="password" placeholder="ap_...">
+    </label>
+    <div class="row">
+      <button type="button" id="save-conn">Save &amp; verify connection</button>
+      <button type="button" id="disconnect" class="danger">Disconnect &amp; revoke token</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Bring your own model key (BYOK)</h2>
+    <p>Optional. Your key stays strictly in local browser storage and requests are sent directly from the extension to your provider — never through ApplyPilot servers and without counting against ApplyPilot quotas.</p>
+    <label>OpenAI-compatible base URL
+      <input id="byok-url" type="url" placeholder="https://api.openai.com/v1">
+    </label>
+    <label>Model name
+      <input id="byok-model" placeholder="gpt-4o-mini">
+    </label>
+    <label>API key
+      <input id="byok-key" type="password" placeholder="sk-...">
+    </label>
+    <div class="row">
+      <button type="button" id="save-byok">Save BYOK &amp; grant host access</button>
+      <button type="button" id="clear-byok" class="sec">Clear BYOK</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Custom career site access</h2>
+    <p>Only supported ATS hosts run automatically by default. Grant one-click access for another company career site URL when needed.</p>
+    <label>Career site URL or origin (https://...)
+      <input id="site-origin" type="url" placeholder="https://careers.example.com">
+    </label>
+    <button type="button" id="grant-site" class="sec">Grant permission for this site</button>
+  </section>
+
+  <p role="status" id="status"></p>
+
+  <script src="config.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
