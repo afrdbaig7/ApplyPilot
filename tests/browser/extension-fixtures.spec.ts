@@ -120,7 +120,7 @@ test.describe("ATS extension fixtures", () => {
             answerBank: [{ question: "Notice period", answer: "30 days" }],
           });
           const values = Object.fromEntries(
-            selectors.map(([sel]: [string]) => [sel, (document.querySelector(sel) as HTMLInputElement)?.value]),
+            selectors.map(([sel]: string[]) => [sel, (document.querySelector(sel) as HTMLInputElement)?.value]),
           );
           const files = (document.querySelector('input[type="file"]') as HTMLInputElement)?.files?.length ?? 0;
           return { adapterId: result.adapterId, values, files };

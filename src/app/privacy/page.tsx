@@ -21,8 +21,8 @@ export default function PrivacyPage() {
         <p className="text-sm leading-relaxed text-muted-foreground">
           When you create an account, we store your email address, optional display name, timezone preference,
           model-consent timestamp, optional extension form-fill defaults, saved resume text, reusable Q&amp;A
-          answers bank, saved job search alerts, tracked job postings, cover letters, verified achievement notes,
-          and application stage history.
+          answers bank, saved job search alerts, optional public profile preferences, referral invite ledger, tracked
+          job postings, cover letters, verified achievement notes, and application stage history.
         </p>
       </section>
 
@@ -30,10 +30,12 @@ export default function PrivacyPage() {
         <h2 className="text-xl font-semibold">2. How we use your data (DPDP Act &amp; GDPR notice)</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
           Your personal data is used solely to provide your private workspace, generate document exports, check
-          writing readiness, and sync details you choose to use in the browser extension. External AI model
-          generation sends only the resume text and posting text you submit after explicit recorded consent to the
-          configured model provider (or directly from your browser when using Bring-Your-Own-Key in extension
-          options). Extension telemetry logs anonymous action counts only and never stores form values or page content.
+          writing readiness, and sync details you choose to use in the browser extension. Public profiles remain
+          disabled (and marked <code>noindex</code>) unless you explicitly publish them, and email/phone remain
+          hidden unless you opt in. External AI model generation sends only the resume text and posting text you
+          submit after explicit recorded consent to the configured model provider (or directly from your browser when
+          using Bring-Your-Own-Key in extension options). Extension telemetry logs anonymous action counts only and
+          never stores form values or page content.
         </p>
       </section>
 

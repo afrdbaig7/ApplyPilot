@@ -16,6 +16,7 @@ export async function GET() {
       plan: true,
       modelConsentAt: true,
       extensionProfile: true,
+      referralCode: true,
       createdAt: true,
       resumes: {
         select: {
@@ -53,6 +54,28 @@ export async function GET() {
           answer: true,
           tags: true,
           updatedAt: true,
+        },
+      },
+      profile: {
+        select: {
+          slug: true,
+          enabled: true,
+          headline: true,
+          bio: true,
+          visibleSections: true,
+          showEmail: true,
+          showPhone: true,
+          allowIndexing: true,
+          updatedAt: true,
+        },
+      },
+      referralsSent: {
+        select: {
+          id: true,
+          code: true,
+          status: true,
+          rewardedAt: true,
+          createdAt: true,
         },
       },
     },
