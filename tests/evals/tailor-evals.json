@@ -1,0 +1,162 @@
+[
+  {
+    "id": "eval_01",
+    "role": "Backend Engineer (TypeScript)",
+    "resume": "Asha Nair\nExperience\nBackend Developer · Acme · 2023 - 2025\n- Built REST APIs with TypeScript and PostgreSQL cutting p95 latency by 25%\nSkills\nTypeScript, SQL, Docker",
+    "posting": "Looking for Backend Engineer with TypeScript, PostgreSQL, REST API, and Docker experience. Kubernetes preferred.",
+    "expectedSupportedSkills": ["TypeScript", "SQL", "Docker"],
+    "expectedMissingSkills": ["Kubernetes"]
+  },
+  {
+    "id": "eval_02",
+    "role": "Frontend Engineer (React)",
+    "resume": "Rohan Mehta\nExperience\nUI Engineer · FinLabs · 2022 - 2025\n- Shipped accessible React and Next.js checkout flows increasing conversion by 11%\nSkills\nReact, Next.js, TypeScript, Tailwind CSS",
+    "posting": "Seeking Frontend Engineer skilled in React, TypeScript, Next.js, and GraphQL.",
+    "expectedSupportedSkills": ["React", "TypeScript", "Next.js"],
+    "expectedMissingSkills": ["GraphQL"]
+  },
+  {
+    "id": "eval_03",
+    "role": "Data Analyst Intern",
+    "resume": "Priya Verma\nEducation\nB.Tech Computer Science · 2026\nProjects\n- Built churn dashboard using Python, SQL, and Tableau on 50k records\nSkills\nPython, SQL, Tableau, Excel",
+    "posting": "Hiring Data Analyst Intern with SQL, Python, and Excel. Power BI is a plus.",
+    "expectedSupportedSkills": ["SQL", "Python", "Excel"],
+    "expectedMissingSkills": ["Power BI"]
+  },
+  {
+    "id": "eval_04",
+    "role": "DevOps Engineer",
+    "resume": "Karan Singh\nExperience\nSite Reliability Engineer · CloudNet · 2021 - 2025\n- Automated AWS deployments with Terraform and Docker reducing deploy time by 40%\nSkills\nAWS, Terraform, Docker, Linux, CI/CD",
+    "posting": "Need DevOps Engineer experienced in AWS, Docker, Kubernetes, Terraform, and CI/CD.",
+    "expectedSupportedSkills": ["AWS", "Docker", "Terraform", "CI/CD"],
+    "expectedMissingSkills": ["Kubernetes"]
+  },
+  {
+    "id": "eval_05",
+    "role": "Product Manager",
+    "resume": "Neha Kapoor\nExperience\nAssociate PM · PayTrack · 2023 - 2025\n- Owned payments roadmap and PRDs across 4 squads improving NPS by 9 points\nSkills\nProduct Management, SQL, Figma, Stakeholder Management",
+    "posting": "Product Manager needed with Product Management, SQL, and Stakeholder Management skills.",
+    "expectedSupportedSkills": ["Product Management", "SQL", "Stakeholder Management"],
+    "expectedMissingSkills": []
+  },
+  {
+    "id": "eval_06",
+    "role": "Full Stack Engineer (Node.js)",
+    "resume": "Vikram Rao\nExperience\nSoftware Engineer · ShopGrid · 2022 - 2025\n- Developed Node.js microservices backed by MongoDB and Redis\nSkills\nNode.js, JavaScript, MongoDB, Redis, React",
+    "posting": "Full Stack Engineer with Node.js, React, MongoDB, and AWS experience.",
+    "expectedSupportedSkills": ["Node.js", "React", "MongoDB"],
+    "expectedMissingSkills": ["AWS"]
+  },
+  {
+    "id": "eval_07",
+    "role": "Machine Learning Engineer",
+    "resume": "Ananya Das\nExperience\nML Engineer · VisionAI · 2022 - 2025\n- Fine-tuned PyTorch ranking models on 2M queries\nSkills\nPython, PyTorch, Machine Learning, SQL",
+    "posting": "ML Engineer with Python, PyTorch, Machine Learning, and Kubernetes experience.",
+    "expectedSupportedSkills": ["Python", "PyTorch", "Machine Learning"],
+    "expectedMissingSkills": ["Kubernetes"]
+  },
+  {
+    "id": "eval_08",
+    "role": "QA Automation Engineer",
+    "resume": "Siddharth Jain\nExperience\nSDET · QuickTest · 2021 - 2024\n- Authored Playwright end-to-end suites in TypeScript catching 95% regressions in CI/CD\nSkills\nPlaywright, TypeScript, CI/CD, SQL",
+    "posting": "Hiring QA Engineer experienced in Playwright, TypeScript, CI/CD, and Selenium.",
+    "expectedSupportedSkills": ["Playwright", "TypeScript", "CI/CD"],
+    "expectedMissingSkills": ["Selenium"]
+  },
+  {
+    "id": "eval_09",
+    "role": "Android Engineer",
+    "resume": "Devika Menon\nExperience\nMobile Engineer · RideFast · 2022 - 2025\n- Built offline-first Kotlin modules serving 400k daily users\nSkills\nKotlin, REST API, Git",
+    "posting": "Seeking Android Developer with Kotlin, REST API, and Flutter experience.",
+    "expectedSupportedSkills": ["Kotlin", "REST API"],
+    "expectedMissingSkills": ["Flutter"]
+  },
+  {
+    "id": "eval_10",
+    "role": "Go Systems Engineer",
+    "resume": "Arjun Nair\nExperience\nBackend Developer · StreamCore · 2021 - 2025\n- Built high-throughput Kafka consumers in Go and PostgreSQL\nSkills\nGo, Kafka, SQL, Docker",
+    "posting": "Systems Engineer with Go backend services, Kafka, PostgreSQL, and Rust skills.",
+    "expectedSupportedSkills": ["Go", "Kafka", "SQL"],
+    "expectedMissingSkills": ["Rust"]
+  },
+  {
+    "id": "eval_11",
+    "role": "Data Engineer",
+    "resume": "Meera Joshi\nExperience\nData Engineer · MetricHub · 2022 - 2025\n- Built Spark and dbt pipelines into Snowflake\nSkills\nPython, SQL, Spark, dbt, Snowflake",
+    "posting": "Data Engineer with Python, SQL, dbt, Snowflake, and AWS.",
+    "expectedSupportedSkills": ["Python", "SQL", "dbt", "Snowflake"],
+    "expectedMissingSkills": ["AWS"]
+  },
+  {
+    "id": "eval_12",
+    "role": "Operations Analyst",
+    "resume": "Kabir Malhotra\nExperience\nOperations Lead · HubLine · 2021 - 2025\n- Cut warehouse SLA misses by 30% using Excel and SQL dashboards\nSkills\nOperations, SLA, Excel, SQL, Vendor Management",
+    "posting": "Operations Manager requiring Operations, SLA, Excel, SQL, and Tableau.",
+    "expectedSupportedSkills": ["Operations", "SLA", "Excel", "SQL"],
+    "expectedMissingSkills": ["Tableau"]
+  },
+  {
+    "id": "eval_13",
+    "role": "iOS Engineer",
+    "resume": "Tanvi Kulkarni\nExperience\niOS Developer · FinApp · 2022 - 2025\n- Shipped Swift payment SDK used across 12 partner apps\nSkills\nSwift, REST API, Git",
+    "posting": "Looking for iOS Developer with Swift, REST API, and GraphQL.",
+    "expectedSupportedSkills": ["Swift", "REST API"],
+    "expectedMissingSkills": ["GraphQL"]
+  },
+  {
+    "id": "eval_14",
+    "role": "Java Backend Engineer",
+    "resume": "Nikhil Gupta\nExperience\nSDE 2 · CoreBank · 2020 - 2025\n- Designed Java ledger APIs on AWS and PostgreSQL\nSkills\nJava, SQL, AWS, Docker",
+    "posting": "Java Engineer with Java, SQL, AWS, and Kafka.",
+    "expectedSupportedSkills": ["Java", "SQL", "AWS"],
+    "expectedMissingSkills": ["Kafka"]
+  },
+  {
+    "id": "eval_15",
+    "role": "LLM Application Engineer",
+    "resume": "Rhea Sen\nExperience\nAI Engineer · PromptWorks · 2023 - 2025\n- Built RAG workflows with LLM evals and Python\nSkills\nPython, LLM, TypeScript, SQL",
+    "posting": "AI Engineer skilled in LLM, Python, TypeScript, and Redis.",
+    "expectedSupportedSkills": ["LLM", "Python", "TypeScript"],
+    "expectedMissingSkills": ["Redis"]
+  },
+  {
+    "id": "eval_16",
+    "role": "UI/UX Engineer",
+    "resume": "Ishaan Roy\nExperience\nDesign Engineer · CraftUI · 2022 - 2025\n- Maintained Figma component kit and React library\nSkills\nFigma, React, CSS, HTML, TypeScript",
+    "posting": "Design Engineer with Figma, React, CSS, and Next.js.",
+    "expectedSupportedSkills": ["Figma", "React", "CSS"],
+    "expectedMissingSkills": ["Next.js"]
+  },
+  {
+    "id": "eval_17",
+    "role": "Ruby on Rails Developer",
+    "resume": "Sanya Bhatia\nExperience\nSoftware Engineer · Orderly · 2021 - 2025\n- Built Rails billing webhooks with PostgreSQL and Redis\nSkills\nRuby, SQL, Redis, Git",
+    "posting": "Backend Engineer with Ruby, Rails, PostgreSQL, and Docker.",
+    "expectedSupportedSkills": ["Ruby", "SQL"],
+    "expectedMissingSkills": ["Docker"]
+  },
+  {
+    "id": "eval_18",
+    "role": "PHP / Laravel Engineer",
+    "resume": "Amit Tiwari\nExperience\nWeb Developer · ShopEase · 2021 - 2024\n- Maintained Laravel APIs backed by MySQL\nSkills\nPHP, SQL, JavaScript, HTML",
+    "posting": "Backend Engineer with PHP, Laravel, SQL, and AWS.",
+    "expectedSupportedSkills": ["PHP", "SQL"],
+    "expectedMissingSkills": ["AWS"]
+  },
+  {
+    "id": "eval_19",
+    "role": "Cloud Security Engineer",
+    "resume": "Pooja Iyer\nExperience\nSecurity Analyst · ShieldOps · 2022 - 2025\n- Hardened AWS IAM policies and Terraform modules\nSkills\nAWS, Terraform, Linux, Python",
+    "posting": "Cloud Security Engineer with AWS, Terraform, Linux, and Azure.",
+    "expectedSupportedSkills": ["AWS", "Terraform", "Linux"],
+    "expectedMissingSkills": ["Azure"]
+  },
+  {
+    "id": "eval_20",
+    "role": "Cross-Platform Mobile Intern",
+    "resume": "Aditya Deshmukh\nEducation\nB.E. Information Technology · 2026\nProjects\n- Built Flutter expense tracker using Firebase and SQLite\nSkills\nFlutter, SQL, Git",
+    "posting": "Mobile Engineering Intern needing Flutter, SQL, and React Native.",
+    "expectedSupportedSkills": ["Flutter", "SQL"],
+    "expectedMissingSkills": ["React Native"]
+  }
+]

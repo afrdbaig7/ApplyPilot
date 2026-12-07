@@ -20,8 +20,8 @@ export default function PrivacyPage() {
         <h2 className="text-xl font-semibold">1. Data we collect</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
           When you create an account, we store your email address, optional display name, timezone preference,
-          saved resume text, original Word files you upload, tracked job postings, cover letters, verified
-          achievement notes, and application stage history.
+          model-consent timestamp, saved resume text, saved job search alerts, tracked job postings, cover letters,
+          verified achievement notes, and application stage history.
         </p>
       </section>
 
@@ -30,7 +30,9 @@ export default function PrivacyPage() {
         <p className="text-sm leading-relaxed text-muted-foreground">
           Your personal data is used solely to provide your private workspace, generate document exports, check
           writing readiness, and sync details you choose to use in the browser extension. External AI model
-          generation is optional and only runs when you explicitly trigger a model-assisted action after consent.
+          generation sends only the resume text and posting text you submit after explicit recorded consent to the
+          configured model provider (or directly from your browser when using Bring-Your-Own-Key in extension
+          options). Extension telemetry logs anonymous action counts only and never stores form values or page content.
         </p>
       </section>
 

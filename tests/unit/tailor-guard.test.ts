@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { scoreResumeReadiness } from "@/lib/ats-score";
 import { mapRequirementsToEvidence } from "@/lib/tailor-evidence";
 import { verifyTailoredEdit } from "@/lib/tailor-guard";
 
@@ -106,5 +107,12 @@ describe("tailor-guard and evidence mapping", () => {
     expect(k8s?.evidence).toBe("");
     expect(doc?.status).toBe("covered");
     expect(report.missingCount).toBe(1);
+  });
+
+  it("computes independent readinessScore and matchScore in scoreResumeReadiness", () => {
+    const report = scoreResumeReadiness(SOURCE_RESUME, "Required: TypeScript, PostgreSQL, and Kubernetes.");
+    expect(report.readinessScore).toBeGreaterThanOrEqual(80);
+    expect(report.matchScore).not.toBeNull();
+    expect(report.requirementCoverage?.items.some((i) => i.term === "Kubernetes" && i.status === "missing")).toBe(true);
   });
 });
