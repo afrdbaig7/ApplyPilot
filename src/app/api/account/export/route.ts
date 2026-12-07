@@ -14,6 +14,7 @@ export async function GET() {
       name: true,
       timezone: true,
       plan: true,
+      modelConsentAt: true,
       createdAt: true,
       resumes: {
         select: {
