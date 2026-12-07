@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head><title>Workday · Backend Developer</title></head>
+<body>
+  <main>
+    <div data-automation-id="companyName">Northwind</div>
+    <h1 data-automation-id="jobPostingHeader">Backend Developer</h1>
+    <div data-automation-id="jobPostingDescription">Build APIs with SQL and Node.js.</div>
+    <div data-automation-id="progressBar">Step 2 of 5: My Information</div>
+    <form id="workday-form">
+      <div data-automation-id="formField-firstName">
+        <label data-automation-id="formLabel" for="wd_first">First Name</label>
+        <input id="wd_first" data-automation-id="legalNameSection_firstName" type="text">
+      </div>
+      <div data-automation-id="formField-lastName">
+        <label data-automation-id="formLabel" for="wd_last">Last Name</label>
+        <input id="wd_last" data-automation-id="legalNameSection_lastName" type="text">
+      </div>
+      <div data-automation-id="formField-city">
+        <label data-automation-id="formLabel" for="wd_city">City</label>
+        <input id="wd_city" data-automation-id="addressSection_city" type="text">
+      </div>
+      <div data-automation-id="formField-phone">
+        <label data-automation-id="formLabel" for="wd_phone">Phone Number</label>
+        <input id="wd_phone" data-automation-id="phone-number" type="tel">
+      </div>
+      <div id="shadow-host"></div>
+      <input id="wd_cv" data-automation-id="file-upload-input-ref" type="file" aria-label="Upload resume">
+      <button type="submit" data-automation-id="bottom-navigation-next-button">Save and Continue</button>
+    </form>
+    <script>
+      const host = document.getElementById("shadow-host");
+      const root = host.attachShadow({ mode: "open" });
+      root.innerHTML = '<label for="wd_email_shadow">Email Address</label><input id="wd_email_shadow" type="email">';
+    </script>
+  </main>
+</body>
+</html>

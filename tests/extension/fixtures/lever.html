@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+<head><title>Acme Corp - Platform Engineer · Lever</title></head>
+<body>
+  <main class="posting-page">
+    <div data-qa="company-name">Acme Corp</div>
+    <h1>Platform Engineer</h1>
+    <form class="application-form" action="https://jobs.lever.co/acme/uuid-1/apply">
+      <label>Resume/CV <input id="resume-upload-input" type="file" accept=".pdf,.docx"></label>
+      <label>Full name <input name="name" type="text"></label>
+      <label>Email <input name="email" type="email"></label>
+      <label>Phone <input name="phone" type="tel"></label>
+      <label>Current company <input name="org" type="text"></label>
+      <label>LinkedIn URL <input name="urls[LinkedIn]" type="url"></label>
+      <label>GitHub URL <input name="urls[GitHub]" type="url"></label>
+      <div class="application-question">
+        <label>Notice period <input type="text" name="cards[0][field0]"></label>
+      </div>
+      <button type="submit" data-qa="btn-submit">Submit application</button>
+    </form>
+  </main>
+</body>
+</html>

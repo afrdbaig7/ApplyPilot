@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head><title>Software Engineer - Acme · Greenhouse</title></head>
+<body>
+  <main>
+    <h1 class="app-title">Software Engineer</h1>
+    <form id="application_form" action="https://boards.greenhouse.io/acme/jobs/123">
+      <label for="first_name">First Name</label>
+      <input id="first_name" name="job_application[first_name]" type="text">
+
+      <label for="last_name">Last Name</label>
+      <input id="last_name" name="job_application[last_name]" type="text">
+
+      <label for="email">Email</label>
+      <input id="email" name="job_application[email]" type="email">
+
+      <label for="phone">Phone</label>
+      <input id="phone" name="job_application[phone]" type="tel">
+
+      <label for="job_application_location">Location</label>
+      <input id="job_application_location" name="job_application[location]" type="text">
+
+      <label for="resume">Resume/CV</label>
+      <input id="resume" type="file" accept=".pdf,.docx">
+
+      <div class="field">
+        <label for="q_auth">Are you legally authorized to work?</label>
+        <select id="q_auth" name="job_application[answers_attributes][0][boolean_value]">
+          <option value="">Please select</option>
+          <option value="1">Yes</option>
+          <option value="0">No</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="q_why">Why Acme?</label>
+        <textarea id="q_why" name="job_application[answers_attributes][1][text_value]"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="eeo_gender">Gender (Voluntary Self-Identification)</label>
+        <select id="eeo_gender" name="gender">
+          <option value="">Decline to self-identify</option>
+          <option value="female">Female</option>
+          <option value="male">Male</option>
+        </select>
+      </div>
+
+      <button type="submit" id="submit_app">Submit Application</button>
+    </form>
+  </main>
+</body>
+</html>

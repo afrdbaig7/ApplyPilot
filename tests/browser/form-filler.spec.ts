@@ -179,10 +179,43 @@ test("extension APIs sync workspace resumes, capture postings, and draft answers
         resumeBody: workspace.resumes[0].body,
       },
     });
-    expect(answerRes.status()).toBe(200);
-    const drafted = await answerRes.json();
-    expect(drafted.answer).toContain("Backend Engineer");
-    expect(drafted.answer).toContain("SQL");
+    expect(answerRes.status()).toBe(422);
+    const unavailable = await answerRes.json();
+    expect(unavailable.error).toBe("model_unavailable");
+
+    const saveBankRes = await page.request.post("/api/extension/workspace", {
+      data: {
+        answerBankItem: {
+          question: "Why are you a fit for this role?",
+          answer: "I cut SQL pipeline latency by 35% in TypeScript production services.",
+        },
+      },
+    });
+    expect(saveBankRes.status()).toBe(200);
+
+    const bankAnswerRes = await page.request.post("/api/extension/answer", {
+      data: {
+        question: "Why are you a fit for this role?",
+        jobTitle: "Backend Engineer",
+        company: "Acme Corp",
+        jobDescription: "SQL and TypeScript required.",
+        resumeBody: workspace.resumes[0].body,
+      },
+    });
+    expect(bankAnswerRes.status()).toBe(200);
+    const drafted = await bankAnswerRes.json();
+    expect(drafted.source).toBe("answer_bank");
+    expect(drafted.answer).toContain("35%");
+
+    const markAppliedRes = await page.request.post("/api/extension/capture", {
+      data: {
+        title: "Backend Engineer",
+        company: "Acme Corp",
+        url: "https://jobs.lever.co/acme/12345",
+        status: "Applied",
+      },
+    });
+    expect(markAppliedRes.status()).toBe(200);
 
     await page.goto("/workspace");
     await expect(page.locator("#tracker").getByText("Backend Engineer")).toBeVisible();
