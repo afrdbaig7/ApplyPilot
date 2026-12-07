@@ -11,6 +11,7 @@ import {
   verifyTurnstile,
 } from "@/lib/accounts";
 import { sendVerificationEmail } from "@/lib/email";
+import { recordPendingReferral } from "@/lib/referrals";
 import { trackEvent } from "@/lib/telemetry";
 
 export async function register(form: FormData) {
@@ -42,6 +43,14 @@ export async function register(form: FormData) {
       data: { email: email.data, passwordHash },
       select: { id: true },
     });
+    const refCode = typeof form.get("ref") === "string" ? String(form.get("ref")) : null;
+    if (refCode) {
+      await recordPendingReferral({
+        referredUserId: created.id,
+        referredEmail: email.data,
+        code: refCode,
+      }).catch(() => {});
+    }
     const rawToken = await issueVerificationToken(email.data, "EMAIL_VERIFY", 24 * 60);
     const origin = (process.env.NEXTAUTH_URL || "http://localhost:3000").replace(/\/$/, "");
     await sendVerificationEmail(email.data, `${origin}/verify-email?token=${encodeURIComponent(rawToken)}`).catch(() => {});

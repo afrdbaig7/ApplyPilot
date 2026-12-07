@@ -2,12 +2,13 @@ import { AccountControls } from "@/components/account-controls";
 import { requireOwner } from "@/lib/auth";
 import { billingProvider, calculateGstBreakdown, getUserSubscription } from "@/lib/billing";
 import { db } from "@/lib/db";
+import { ensureReferralCode } from "@/lib/referrals";
 
 export const metadata = { title: "Account & Billing — ApplyPilot" };
 
 export default async function AccountSettingsPage() {
   const userId = await requireOwner();
-  const [user, tokens, sub, profile] = await Promise.all([
+  const [user, tokens, sub, profile, referralCode, referrals] = await Promise.all([
     db.user.findUniqueOrThrow({
       where: { id: userId },
       select: { email: true, name: true, timezone: true, emailVerified: true, passwordHash: true },
@@ -19,6 +20,13 @@ export default async function AccountSettingsPage() {
     }),
     getUserSubscription(userId),
     db.profile.findUnique({ where: { userId } }),
+    ensureReferralCode(userId),
+    db.referral.findMany({
+      where: { referrerId: userId },
+      orderBy: { createdAt: "desc" },
+      take: 25,
+      select: { id: true, status: true, rewardedAt: true, createdAt: true },
+    }),
   ]);
 
   return (
@@ -63,6 +71,16 @@ export default async function AccountSettingsPage() {
               }
             : null
         }
+        referral={{
+          code: referralCode,
+          inviteUrl: `${(process.env.NEXTAUTH_URL || "https://applypilot.app").replace(/\/$/, "")}/signup?ref=${encodeURIComponent(referralCode)}`,
+          items: referrals.map((r) => ({
+            id: r.id,
+            status: r.status,
+            rewardedAt: r.rewardedAt?.toISOString() ?? null,
+            createdAt: r.createdAt.toISOString(),
+          })),
+        }}
       />
     </main>
   );

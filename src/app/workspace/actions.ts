@@ -7,6 +7,7 @@ import { templates } from "@/lib/document-style";
 import { formatDayInZone, statuses } from "@/lib/job-tools";
 import { parseStructuredResume } from "@/lib/resume-model";
 import { checkAndRecordUsage } from "@/lib/usage";
+import { maybeRewardReferral } from "@/lib/referrals";
 import { trackEvent } from "@/lib/telemetry";
 
 const titleSchema = z.string().trim().min(1).max(160);
@@ -70,6 +71,7 @@ export async function saveResume(form: FormData) {
     await tx.activity.upsert({ where: { userId_day: { userId, day } }, create: { userId, day }, update: {} });
   });
 
+  await maybeRewardReferral(userId).catch(() => {});
   await trackEvent(userId, "resume_saved", { tailored: Boolean(tailoredForId) });
   revalidatePath("/workspace", "layout");
   revalidatePath("/workspace");

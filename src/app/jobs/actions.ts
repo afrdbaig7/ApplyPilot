@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { maybeRewardReferral } from "@/lib/referrals";
 
 const saveJobSchema = z.object({
   title: z.string().trim().min(1).max(200),
@@ -68,6 +69,7 @@ export async function saveJobToTracker(raw: {
     data: { applicationId: created.id, stage: "Saved" },
   });
 
+  await maybeRewardReferral(userId).catch(() => {});
   revalidatePath("/workspace");
   revalidatePath("/jobs");
   return { ok: true as const, alreadySaved: false, applicationId: created.id };

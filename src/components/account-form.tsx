@@ -5,7 +5,7 @@ import {destination} from "@/lib/destinations";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
-export function AccountForm({ signup, google, error, next, origin }: { next?:string; origin?:string; signup?: boolean; google: boolean; error?: boolean }) {
+export function AccountForm({ signup, google, error, next, refCode, origin }: { next?:string; refCode?:string; origin?:string; signup?: boolean; google: boolean; error?: boolean }) {
   const dialog=useRef<HTMLDialogElement>(null);
   const router=useRouter();
   useEffect(()=>{
@@ -39,6 +39,7 @@ export function AccountForm({ signup, google, error, next, origin }: { next?:str
       } catch { setMessage("The service is unavailable. Please try again."); }
       finally { setBusy(false); }
     }}>
+      {signup && refCode && <input type="hidden" name="ref" value={refCode} />}
       <label>Email<input required type="email" maxLength={254} name="email" autoComplete="email" /></label>
       <label>Password<input required type="password" name="password" minLength={signup ? 12 : 1} maxLength={128} autoComplete={signup ? "new-password" : "current-password"} /></label>
       {signup && <small>Use at least 12 characters.</small>}

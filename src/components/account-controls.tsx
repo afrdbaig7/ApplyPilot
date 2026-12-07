@@ -26,6 +26,12 @@ type PublicProfileProps = {
   allowIndexing: boolean;
 };
 
+type ReferralSummary = {
+  code: string;
+  inviteUrl: string;
+  items: { id: string; status: string; rewardedAt: string | null; createdAt: string }[];
+};
+
 type Props = {
   user: {
     email: string;
@@ -39,6 +45,7 @@ type Props = {
   billingConfigured: boolean;
   gstSummary: { totalInr: number; baseInr: number; gstInr: number };
   profile?: PublicProfileProps | null;
+  referral?: ReferralSummary;
 };
 
 const COMMON_TIMEZONES = [
@@ -51,7 +58,7 @@ const COMMON_TIMEZONES = [
   "Asia/Singapore",
 ];
 
-export function AccountControls({ user, tokens, billingConfigured, gstSummary, profile }: Props) {
+export function AccountControls({ user, tokens, billingConfigured, gstSummary, profile, referral }: Props) {
   const [newToken, setNewToken] = useState("");
   const [tokenName, setTokenName] = useState("");
   const [tokenMsg, setTokenMsg] = useState("");
@@ -259,6 +266,30 @@ export function AccountControls({ user, tokens, billingConfigured, gstSummary, p
             </p>
           )}
         </section>
+
+        {referral && (
+          <section className="work-card">
+            <h2>Referrals &amp; rewards</h2>
+            <p>
+              Share your invite link. You receive +14 days of Pro (up to 5 rewards/month) after a referred friend
+              verifies their email and exports a resume or saves an application.
+            </p>
+            <label>
+              Invite URL
+              <input readOnly value={referral.inviteUrl} />
+            </label>
+            {referral.items.length === 0 ? (
+              <p>No referral invites recorded yet.</p>
+            ) : (
+              referral.items.map((item) => (
+                <p key={item.id} className="entry">
+                  Invite {item.createdAt.slice(0, 10)} · <strong>{item.status}</strong>
+                  {item.rewardedAt ? ` (rewarded ${item.rewardedAt.slice(0, 10)})` : ""}
+                </p>
+              ))
+            )}
+          </section>
+        )}
 
         <section className="work-card">
           <h2>Export &amp; delete account</h2>
