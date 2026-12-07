@@ -102,7 +102,24 @@ export function AtsChecker({
         {report && (
           <div className="work-card" aria-label="ATS results">
             <h3>Resume writing score</h3>
-            <ScoreRing value={report.score} size={110} label={report.grade} />
+            <div style={{ display: "flex", gap: 24, flexWrap: "wrap", alignItems: "center" }}>
+              <div>
+                <ScoreRing value={report.readinessScore} size={110} label={`Ready ${report.grade}`} />
+                <p style={{ marginTop: 6, fontSize: "0.9em" }}>
+                  <strong>Readiness:</strong> {report.readinessScore}/100 (structure &amp; clarity)
+                </p>
+              </div>
+              {report.matchScore !== null && report.requirementCoverage && (
+                <div>
+                  <ScoreRing value={report.matchScore} size={110} label="Match" />
+                  <p style={{ marginTop: 6, fontSize: "0.9em" }}>
+                    <strong>Job match:</strong> {report.matchScore}/100 ({report.requirementCoverage.coveredCount}{" "}
+                    covered, {report.requirementCoverage.partlyCoveredCount} partly,{" "}
+                    {report.requirementCoverage.missingCount} missing)
+                  </p>
+                </div>
+              )}
+            </div>
             <p aria-live="polite">
               {report.score}/100 across 5 transparent checks (extractable text, contact info, section headings, dates,
               and bullet phrasing).

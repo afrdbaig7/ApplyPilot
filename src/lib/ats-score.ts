@@ -1,4 +1,6 @@
 import { overlap } from "./job-tools";
+import { extractBasicRequirements } from "./tailor-basic";
+import { mapRequirementsToEvidence, type EvidenceCoverageReport } from "./tailor-evidence";
 
 export type ReadinessCheck = {
   id: string;
@@ -14,10 +16,13 @@ export type ReadinessCheck = {
 
 export type ReadinessReport = {
   score: number;
+  readinessScore: number;
+  matchScore: number | null;
   grade: "A" | "B" | "C" | "D" | "F";
   checks: ReadinessCheck[];
   matchedKeywords: string[];
   missingKeywords: string[];
+  requirementCoverage: EvidenceCoverageReport | null;
 };
 
 const WEAK_STARTS: [RegExp, string][] = [
@@ -153,10 +158,23 @@ export function scoreResumeReadiness(text: string, targetDescription = ""): Read
   const score = Math.max(0, Math.min(100, checks.reduce((sum, c) => sum + c.points, 0)));
   const grade = score >= 90 ? "A" : score >= 80 ? "B" : score >= 65 ? "C" : score >= 50 ? "D" : "F";
 
-  const matchedKeywords = targetDescription.trim() ? overlap(text, targetDescription).slice(0, 20) : [];
-  const targetWords = targetDescription.trim() ? overlap(targetDescription, targetDescription) : [];
+  const hasTarget = Boolean(targetDescription.trim());
+  const matchedKeywords = hasTarget ? overlap(text, targetDescription).slice(0, 20) : [];
+  const targetWords = hasTarget ? overlap(targetDescription, targetDescription) : [];
   const matchedSet = new Set(matchedKeywords);
   const missingKeywords = targetWords.filter((w) => !matchedSet.has(w)).slice(0, 15);
+  const requirementCoverage = hasTarget
+    ? mapRequirementsToEvidence(extractBasicRequirements(targetDescription), text)
+    : null;
 
-  return { score, grade, checks, matchedKeywords, missingKeywords };
+  return {
+    score,
+    readinessScore: score,
+    matchScore: requirementCoverage ? requirementCoverage.matchScore : null,
+    grade,
+    checks,
+    matchedKeywords,
+    missingKeywords,
+    requirementCoverage,
+  };
 }

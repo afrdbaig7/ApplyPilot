@@ -1,7 +1,5 @@
 import { createHash } from "node:crypto";
-import { requirements } from "./application-kit";
 import { db } from "./db";
-import { extractSkills, deriveSeniority } from "./job-classify";
 import { callConfiguredModel, isModelConfigured } from "./model-client";
 import {
   extractedRequirementsSchema,
@@ -9,7 +7,10 @@ import {
   TAILOR_PROMPT_VERSION,
   type ExtractedRequirements,
 } from "./prompts/tailor.v1";
+import { extractBasicRequirements } from "./tailor-basic";
 import { checkAndRecordUsage, reconcileModelUsage } from "./usage";
+
+export { extractBasicRequirements };
 
 export type RequirementsExtractionOutput = {
   requirements: ExtractedRequirements;
@@ -19,41 +20,6 @@ export type RequirementsExtractionOutput = {
 
 export function hashRequirementsKey(description: string, promptVersion = TAILOR_PROMPT_VERSION): string {
   return createHash("sha256").update(`${promptVersion}\n${description.trim()}`).digest("hex");
-}
-
-export function extractBasicRequirements(description: string): ExtractedRequirements {
-  const trimmed = description.trim();
-  if (!trimmed) {
-    return { mustHave: [], niceToHave: [], tools: [], seniority: "unspecified", responsibilities: [] };
-  }
-
-  const flat = requirements(trimmed, "");
-  const mustHave: string[] = [];
-  const niceToHave: string[] = [];
-
-  for (const item of flat) {
-    if (item.priority === "Preferred") {
-      niceToHave.push(item.term);
-    } else {
-      mustHave.push(item.term);
-    }
-  }
-
-  const tools = extractSkills(trimmed);
-  const { seniority } = deriveSeniority("", trimmed);
-  const responsibilities = trimmed
-    .split(/[\n.!?;]+/)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 20 && s.length <= 180)
-    .slice(0, 6);
-
-  return {
-    mustHave: [...new Set(mustHave)].slice(0, 15),
-    niceToHave: [...new Set(niceToHave)].slice(0, 10),
-    tools,
-    seniority,
-    responsibilities,
-  };
 }
 
 function parseJsonObject(text: string): unknown {
