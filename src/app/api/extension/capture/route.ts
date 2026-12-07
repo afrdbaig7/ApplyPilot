@@ -15,6 +15,7 @@ const captureSchema = z.object({
       return protocol === "https:" || protocol === "http:";
     }, "Use a valid HTTP or HTTPS posting URL."),
   description: z.string().trim().max(30000).default(""),
+  status: z.enum(["Saved", "Applied"]).optional(),
 });
 
 export async function POST(request: Request) {
@@ -41,6 +42,7 @@ export async function POST(request: Request) {
   const user = await db.user.findUnique({ where: { id: userId }, select: { timezone: true } });
   const day = formatDayInZone(new Date(), user?.timezone || "UTC");
 
+  const targetStatus = parsed.data.status ?? "Saved";
   const saved = await db.$transaction(async (tx) => {
     const application = await tx.application.upsert({
       where: { userId_url: { userId, url } },
@@ -50,10 +52,19 @@ export async function POST(request: Request) {
         company: parsed.data.company,
         url,
         description: parsed.data.description,
+        status: targetStatus,
       },
-      update: parsed.data.description ? { description: parsed.data.description } : {},
+      update: {
+        ...(parsed.data.description ? { description: parsed.data.description } : {}),
+        ...(parsed.data.status ? { status: parsed.data.status } : {}),
+      },
       select: { id: true, title: true, company: true, status: true },
     });
+    if (parsed.data.status === "Applied") {
+      await tx.stageEvent.create({
+        data: { applicationId: application.id, stage: "Applied" },
+      });
+    }
     await tx.activity.upsert({
       where: { userId_day: { userId, day } },
       create: { userId, day },

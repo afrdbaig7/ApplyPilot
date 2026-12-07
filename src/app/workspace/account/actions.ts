@@ -78,8 +78,9 @@ export async function createExtensionToken(name: string): Promise<{ token?: stri
   if (!label.success) return { error: "Enter a short token name (e.g. Work laptop)." };
 
   const raw = `ap_${randomBytes(24).toString("hex")}`;
+  const expiresAt = new Date(Date.now() + 180 * 24 * 60 * 60 * 1000);
   await db.extensionToken.create({
-    data: { userId, name: label.data, tokenHash: hashToken(raw) },
+    data: { userId, name: label.data, tokenHash: hashToken(raw), expiresAt },
   });
   revalidatePath("/workspace/account");
   return { token: raw };

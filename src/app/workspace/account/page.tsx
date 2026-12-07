@@ -15,7 +15,7 @@ export default async function AccountSettingsPage() {
     db.extensionToken.findMany({
       where: { userId, revokedAt: null },
       orderBy: { createdAt: "desc" },
-      select: { id: true, name: true, createdAt: true, lastUsedAt: true },
+      select: { id: true, name: true, createdAt: true, lastUsedAt: true, expiresAt: true },
     }),
     getUserSubscription(userId),
   ]);
@@ -44,6 +44,7 @@ export default async function AccountSettingsPage() {
           name: t.name,
           createdAt: t.createdAt.toISOString(),
           lastUsedAt: t.lastUsedAt?.toISOString() ?? null,
+          expiresAt: t.expiresAt?.toISOString() ?? null,
         }))}
         billingConfigured={billingProvider() !== "none"}
         gstSummary={calculateGstBreakdown()}

@@ -146,10 +146,11 @@ export async function authenticateExtensionRequest(request: Request): Promise<st
     if (raw) {
       const tokenHash = hashToken(raw);
       const tokenRow = await db.extensionToken.findUnique({ where: { tokenHash } });
-      if (tokenRow && !tokenRow.revokedAt) {
+      const now = new Date();
+      if (tokenRow && !tokenRow.revokedAt && (!tokenRow.expiresAt || tokenRow.expiresAt > now)) {
         await db.extensionToken.update({
           where: { id: tokenRow.id },
-          data: { lastUsedAt: new Date() },
+          data: { lastUsedAt: now },
         });
         return tokenRow.userId;
       }

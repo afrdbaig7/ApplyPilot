@@ -15,6 +15,7 @@ export async function GET() {
       timezone: true,
       plan: true,
       modelConsentAt: true,
+      extensionProfile: true,
       createdAt: true,
       resumes: {
         select: {
@@ -43,6 +44,15 @@ export async function GET() {
           frequency: true,
           lastSentAt: true,
           createdAt: true,
+        },
+      },
+      answerBank: {
+        select: {
+          id: true,
+          question: true,
+          answer: true,
+          tags: true,
+          updatedAt: true,
         },
       },
     },

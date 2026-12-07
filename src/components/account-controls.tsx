@@ -22,7 +22,7 @@ type Props = {
     hasPassword: boolean;
     plan: "FREE" | "PRO";
   };
-  tokens: { id: string; name: string; createdAt: string; lastUsedAt: string | null }[];
+  tokens: { id: string; name: string; createdAt: string; lastUsedAt: string | null; expiresAt?: string | null }[];
   billingConfigured: boolean;
   gstSummary: { totalInr: number; baseInr: number; gstInr: number };
 };
@@ -157,7 +157,8 @@ export function AccountControls({ user, tokens, billingConfigured, gstSummary }:
             <div key={t.id} className="entry">
               <p>
                 <strong>{t.name}</strong> · Created {t.createdAt.slice(0, 10)}
-                {t.lastUsedAt ? ` · Last used ${t.lastUsedAt.slice(0, 10)}` : ""}
+                {t.lastUsedAt ? ` · Last used ${t.lastUsedAt.slice(0, 10)}` : " · Never used"}
+                {t.expiresAt ? ` · Expires ${t.expiresAt.slice(0, 10)}` : ""}
               </p>
               <TaskForm action={revokeExtensionToken} submit="Revoke">
                 <input type="hidden" name="id" value={t.id} />

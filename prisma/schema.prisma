@@ -37,6 +37,7 @@ model User {
   timezone        String           @default("UTC")
   plan            PlanTier         @default(FREE)
   modelConsentAt  DateTime?
+  extensionProfile Json?
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
   draft           ResumeDraft?
@@ -49,6 +50,7 @@ model User {
   extensionTokens ExtensionToken[]
   supportTickets  SupportTicket[]
   savedSearches   SavedSearch[]
+  answerBank      AnswerBank[]
 }
 
 model Resume {
@@ -283,9 +285,25 @@ model ExtensionToken {
   name       String
   tokenHash  String    @unique
   lastUsedAt DateTime?
+  expiresAt  DateTime?
   revokedAt  DateTime?
   createdAt  DateTime  @default(now())
 
+  @@index([userId])
+}
+
+model AnswerBank {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question    String
+  normalizedQ String
+  answer      String
+  tags        String[] @default([])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, normalizedQ])
   @@index([userId])
 }
 

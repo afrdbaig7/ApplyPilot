@@ -20,8 +20,9 @@ export default function PrivacyPage() {
         <h2 className="text-xl font-semibold">1. Data we collect</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
           When you create an account, we store your email address, optional display name, timezone preference,
-          model-consent timestamp, saved resume text, saved job search alerts, tracked job postings, cover letters,
-          verified achievement notes, and application stage history.
+          model-consent timestamp, optional extension form-fill defaults, saved resume text, reusable Q&amp;A
+          answers bank, saved job search alerts, tracked job postings, cover letters, verified achievement notes,
+          and application stage history.
         </p>
       </section>
 
