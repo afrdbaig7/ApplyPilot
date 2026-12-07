@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { classifyJob } from "@/lib/job-classify";
+import { extractResumeSkillSet, scoreJobMatch } from "@/lib/job-match";
+import { CURATED_SOURCES, sanitizeJobHtml, stripHtml } from "@/lib/jobs";
 
 describe("job-classify across 30 real job titles", () => {
   const cases: {
@@ -68,5 +70,34 @@ describe("job-classify across 30 real job titles", () => {
     expect(out.remote).toBe(true);
     expect(out.isFresher).toBe(true);
     expect(out.country).toBe("India");
+  });
+
+  it("scores resume-to-job match cleanly and formats match reasons", () => {
+    const profile = extractResumeSkillSet(
+      "Asha Nair\n\nExperience\nBackend Developer · 2024\n- Built APIs using TypeScript, React, and PostgreSQL\n\nSkills\nTypeScript, React, SQL, Docker",
+    );
+    const match = scoreJobMatch(profile, {
+      title: "Full Stack Engineer",
+      skills: ["TypeScript", "React", "SQL", "Kubernetes"],
+      description: "TypeScript and SQL backend",
+    });
+    expect(match.score).toBeGreaterThan(50);
+    expect(match.matchedSkills).toEqual(["TypeScript", "React", "SQL"]);
+    expect(match.reason).toContain("matches TypeScript");
+  });
+
+  it("sanitizes unsafe scripts and event handlers from HTML job descriptions while extracting clean text", () => {
+    const dirty = '<p>Hello <strong>World</strong></p><script>alert(1)</script><a href="javascript:bad()" onclick="steal()">Link</a>';
+    const safe = sanitizeJobHtml(dirty);
+    expect(safe).not.toContain("<script>");
+    expect(safe).not.toContain("onclick");
+    expect(safe).not.toContain("javascript:");
+    expect(stripHtml(safe)).toContain("Hello World");
+  });
+
+  it("ships 50+ unique curated ATS sources", () => {
+    const keys = new Set(CURATED_SOURCES.map((s) => `${s.source}:${s.slug}`));
+    expect(CURATED_SOURCES.length).toBeGreaterThanOrEqual(50);
+    expect(keys.size).toBe(CURATED_SOURCES.length);
   });
 });
