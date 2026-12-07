@@ -20,8 +20,8 @@ export function ResumeEditor({
 }) {
   const [text, setText] = useState(draft?.body ?? versions[0]?.body ?? "");
   const [title, setTitle] = useState(draft?.title ?? "");
-  const [template, setTemplate] = useState<"Classic" | "Modern">(
-    draft?.template === "Modern" ? "Modern" : "Classic"
+  const [template, setTemplate] = useState<"Classic" | "Modern" | "Fresher">(
+    draft?.template === "Modern" || draft?.template === "Fresher" ? draft.template : "Classic"
   );
   const [saveState, setSaveState] = useState("");
   const [structuredMode, setStructuredMode] = useState(false);
@@ -180,6 +180,7 @@ export function ResumeEditor({
           <select name="template" value={template} onChange={(e) => setTemplate(e.target.value as typeof template)}>
             <option>Classic</option>
             <option>Modern</option>
+            <option>Fresher</option>
           </select>
         </label>
         <small role="status">{saveState}</small>
