@@ -4,6 +4,9 @@ import type { Application, Resume, StageEvent } from "@prisma/client";
 import { detectedSkills } from "@/lib/skill-fit";
 import { requirements, writingSuggestions } from "@/lib/application-kit";
 import { checkPosting, addAchievement, modelDraft, saveKit } from "@/app/workspace/kit-actions";
+import { suggestTailoring } from "@/app/workspace/tailor-actions";
+import type { EvidenceCoverageReport } from "@/lib/tailor-evidence";
+import type { GuardedTailorEdit } from "@/lib/tailor-guard";
 import { editJobDetails, saveResume } from "@/app/workspace/actions";
 import { TaskForm } from "./task-form";
 
@@ -12,9 +15,18 @@ type Props = {
   versions: Resume[];
   achievements: string[];
   model: boolean;
+  modelProviderLabel?: string;
+  initialConsentAt?: string | null;
 };
 
-export function ApplicationKit({ job, versions, achievements, model }: Props) {
+export function ApplicationKit({
+  job,
+  versions,
+  achievements,
+  model,
+  modelProviderLabel = "Configured model provider",
+  initialConsentAt = null,
+}: Props) {
   const [id, select] = useState(job.resumeId ?? versions[0]?.id ?? "");
   const resume = versions.find((v) => v.id === id);
   const [body, edit] = useState(resume?.body ?? "");
@@ -24,7 +36,14 @@ export function ApplicationKit({ job, versions, achievements, model }: Props) {
   const [line, pickLine] = useState(0);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  const [consentGiven, setConsentGiven] = useState(false);
+  const [consentAt, setConsentAt] = useState<string | null>(initialConsentAt);
+  const [consentGiven, setConsentGiven] = useState(Boolean(initialConsentAt));
+  const [tailorReport, setTailorReport] = useState<{
+    mode: "model" | "basic_match";
+    coverage: EvidenceCoverageReport;
+    edits: GuardedTailorEdit[];
+  } | null>(null);
+  const [dismissedIds, setDismissedIds] = useState<Set<string>>(() => new Set());
 
   const evidence = requirements(job.description, body);
   const suggestions = writingSuggestions(body);
@@ -64,6 +83,53 @@ export function ApplicationKit({ job, versions, achievements, model }: Props) {
         ? "Skills are already ordered, or no comma-separated Skills section was found."
         : "Review the reordered skills before saving."
     );
+  }
+
+  async function runTailoringReview() {
+    if (!body.trim()) return;
+    setBusy(true);
+    setNotice("");
+    try {
+      const res = await suggestTailoring({
+        applicationId: job.id,
+        resumeBody: body,
+        grantConsent: consentGiven,
+      });
+      if (!res.ok) {
+        setNotice(res.error);
+        return;
+      }
+      if (res.consentAt) setConsentAt(res.consentAt);
+      setDismissedIds(new Set());
+      setTailorReport({ mode: res.mode, coverage: res.coverage, edits: res.edits });
+      setNotice(
+        res.mode === "model"
+          ? "Review the fact-checked tailoring edits below and accept or dismiss each change."
+          : "Analyzed requirements with local basic match (no external model active).",
+      );
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : "Unable to analyze requirements right now.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function applyGuardedEdit(item: GuardedTailorEdit) {
+    if (item.blocked) {
+      setNotice("This edit was blocked by the fact guard because it added unverified details.");
+      return;
+    }
+    if (body.includes(item.before)) {
+      edit(body.replace(item.before, item.after));
+    } else {
+      const cleanBefore = item.before.trim().replace(/^[-*•]\s+/, "");
+      const updated = lines
+        .map((l) => (cleanBefore && l.includes(cleanBefore) ? item.after : l))
+        .join("\n");
+      edit(updated);
+    }
+    setDismissedIds((prev) => new Set(prev).add(item.id));
+    setNotice("Applied suggested edit to reviewed resume below.");
   }
 
   const hidden = <input type="hidden" name="id" value={job.id} />;
@@ -109,14 +175,6 @@ export function ApplicationKit({ job, versions, achievements, model }: Props) {
           ))}
           {model && (
             <>
-              <label className="inline-check">
-                <input
-                  type="checkbox"
-                  checked={consentGiven}
-                  onChange={(e) => setConsentGiven(e.target.checked)}
-                />
-                I consent to sending the selected resume/job text to the configured model provider.
-              </label>
               <label>
                 Bullet or summary to rewrite
                 <select
@@ -154,6 +212,73 @@ export function ApplicationKit({ job, versions, achievements, model }: Props) {
                 />
               )}
             </>
+          )}
+          <div style={{ margin: "12px 0" }}>
+            {model && (
+              <div style={{ marginBottom: 8 }}>
+                <label className="inline-check">
+                  <input
+                    type="checkbox"
+                    checked={consentGiven}
+                    onChange={(e) => setConsentGiven(e.target.checked)}
+                  />
+                  Send resume text &amp; job posting to external model ({modelProviderLabel}) for requirement mapping and rewrites.{" "}
+                  <a href="/privacy" target="_blank" rel="noreferrer">Privacy policy</a> · Use BYOK in extension options for your own key.
+                </label>
+                {consentAt && (
+                  <small style={{ display: "block", marginTop: 4 }}>
+                    Model data consent recorded on {consentAt.slice(0, 10)}.
+                  </small>
+                )}
+              </div>
+            )}
+            <button type="button" disabled={busy || !body} onClick={() => void runTailoringReview()}>
+              {busy ? "Analyzing..." : "Analyze requirements & suggest tailored edits"}
+            </button>
+          </div>
+          {tailorReport && (
+            <div className="entry" style={{ marginBottom: 12 }}>
+              <p>
+                <strong>Requirement coverage ({tailorReport.coverage.matchScore}%)</strong> ·{" "}
+                {tailorReport.mode === "model" ? "Model-backed" : "Basic match"} ·{" "}
+                {tailorReport.coverage.coveredCount} covered, {tailorReport.coverage.partlyCoveredCount} partly covered,{" "}
+                {tailorReport.coverage.missingCount} missing
+              </p>
+              {tailorReport.coverage.items.map((item) => (
+                <p key={item.id} style={{ fontSize: "0.9em", margin: "4px 0" }}>
+                  <strong>[{item.status.replace("_", " ")}]</strong> {item.term} ({item.priority})
+                  {item.evidence ? ` — ${item.evidence}` : " — Missing gap (kept uninvented)"}
+                </p>
+              ))}
+              {tailorReport.edits
+                .filter((e) => !dismissedIds.has(e.id))
+                .map((item) => (
+                  <article key={item.id} className="entry">
+                    <p>
+                      <strong>{item.section}</strong> · {item.reason}
+                    </p>
+                    <p>Original · {item.before}</p>
+                    <p>Suggested · {item.after}</p>
+                    {item.warnings.map((w, idx) => (
+                      <p key={idx} style={{ color: "#b45309", fontSize: "0.9em" }}>
+                        Warning: {w}
+                      </p>
+                    ))}
+                    {!item.blocked && (
+                      <button type="button" onClick={() => applyGuardedEdit(item)}>
+                        Apply edit
+                      </button>
+                    )}{" "}
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => setDismissedIds((prev) => new Set(prev).add(item.id))}
+                    >
+                      Dismiss
+                    </button>
+                  </article>
+                ))}
+            </div>
           )}
           <button type="button" className="secondary" disabled={!body} onClick={prioritizeSkills}>
             Prioritize existing skills for this job
